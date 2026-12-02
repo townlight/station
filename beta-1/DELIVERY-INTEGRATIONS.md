@@ -2,7 +2,7 @@
 
 This source extension adds only completed-recording YouTube uploads and a live
 Station-to-CivicCast feed. It is **not in the published Beta 1 installer**. Existing
-component versions are retained. New Station code is AGPL-3.0-only. The pinned
+component versions are retained. New Station code is Apache-2.0. The pinned
 CivicCast source and third-party licenses remain unchanged. Standalone CivicCast
 is a separate product; no installer, account, database, service or default in it
 is changed by Station.

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Separate SCM entry point. Importing this module never registers a service.
 
 Registration is a future explicitly authorized deployment action. Configuration

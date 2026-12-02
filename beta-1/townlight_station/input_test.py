@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Bounded input check in the capture account; never a canonical meeting record."""
 import json
 from pathlib import Path

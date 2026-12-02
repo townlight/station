@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 from dataclasses import dataclass
 import hashlib
 import json
@@ -11,7 +11,7 @@ from sqlalchemy.engine import make_url
 IDENTITY = dict(product="townlight-station", app_id="org.townlight.station",
     service="TownlightStation", service_account=r"NT SERVICE\TownlightStation",
     credential_namespace="townlight.station", database_schema="station",
-    update_channel="townlight-station", version="0.1.0", license="AGPL-3.0-only")
+    update_channel="townlight-station", version="0.1.0", license="Apache-2.0")
 
 
 def sha256(path):

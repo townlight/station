@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 import json
 import os
 from pathlib import Path
@@ -72,7 +72,7 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(IDENTITY['service'],'TownlightStation')
         self.assertEqual(IDENTITY['credential_namespace'],'townlight.station')
         self.assertEqual(IDENTITY['update_channel'],'townlight-station')
-        self.assertEqual(IDENTITY['license'],'AGPL-3.0-only')
+        self.assertEqual(IDENTITY['license'],'Apache-2.0')
 
     def test_scm_entry_point_uses_station_identity_without_registration(self):
         from townlight_station.windows_service import StationService

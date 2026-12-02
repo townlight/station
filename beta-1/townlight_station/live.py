@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Administrator-configured live inputs; callers select IDs, never pipelines."""
 import ipaddress
 import json

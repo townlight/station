@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic Townlight authority stand-in for isolated Station acceptance.
 
 This is a test double for the *authority* service only. It is not a Townlight

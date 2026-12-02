@@ -1,6 +1,6 @@
 # Third-party implementation boundary
 
-Townlight Station's new application code is AGPL-3.0-only. The full license is in LICENSE.
+Townlight Station's new application code is Apache-2.0. The full license is in LICENSE.
 
 Station invokes a separately provisioned, pinned CivicCast media implementation from
 https://github.com/scottconverse/civiccast-native at commit
@@ -9,7 +9,7 @@ including its Apache-2.0 code license and copyright notices.
 
 Scope of that reuse: Station's own new modules (service, API, PostgreSQL job
 ledger, recording store, operations, air/live switching, packaging and operator UI)
-are AGPL-3.0-only and were written for this package; CivicCast is used as a pinned,
+are Apache-2.0 and were written for this package; CivicCast is used as a pinned,
 separately provisioned media component under its own Apache-2.0 terms. Scott owns
 CivicCast, so that historical Apache-2.0 notice is preserved as an accurate record
 of the component's published terms, not as a claim that Scott-owned code is
@@ -25,7 +25,7 @@ third-party notices, source/relinking materials where applicable and correspondi
 source obligations. The private acceptance used the retained GStreamer 1.28.5 /
 Python 3.12.10 pack; no new signed installer or public release has been built.
 
-AGPL network source availability must point to the complete exact Station
+Source availability must point to the complete exact Station
 distribution source, including modifications and build instructions. A release
 cannot point only to an upstream CivicCast commit and omit Station modifications.
 
