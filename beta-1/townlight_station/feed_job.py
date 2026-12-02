@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Tail the live TS evidence into an isolated CivicCast SRT listener.
 
 Network backpressure cannot reach the recorder. This child imports only the

@@ -18,5 +18,5 @@
     "typescript": "5.9.2",
     "vite": "7.3.7"
   },
-  "license": "AGPL-3.0-only"
+  "license": "Apache-2.0"
 }

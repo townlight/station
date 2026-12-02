@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Per-user Windows recorder provisioning and owned background process lifecycle.
 
 The logon task runs in the user's device-access session, outside the desktop's

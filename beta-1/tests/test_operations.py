@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Unit checks for the operational workflow that need no database or media.
 
 Covers the request contract, the approval/publication gate ordering, and the

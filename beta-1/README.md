@@ -12,7 +12,7 @@ Station 0.4.4 is prepared for the next Windows candidate. The ten-second input t
 
 # Townlight Station service boundary
 
-This AGPL-3.0-only package owns the Station service/API, PostgreSQL job ledger,
+This Apache-2.0 package owns the Station service/API, PostgreSQL job ledger,
 private recording store and media adapter. It uses a pinned CivicCast media
 implementation; it does not start CivicCast's application or installer. The
 standalone CivicCast product remains independent.

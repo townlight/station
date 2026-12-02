@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Native media-Python process only. Enumerate sources without opening capture."""
 import hashlib
 import json

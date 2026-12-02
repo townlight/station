@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Real bundled UI in headless Chromium; synthetic API responses, no external calls.
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert');
 const {chromium}=require(process.env.STATION_TEST_PLAYWRIGHT);

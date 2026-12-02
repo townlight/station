@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Station air supervisor: keeps a real program on air through the pinned
 CivicCast GStreamer engine, driven only by Station's durable on-air state.
 

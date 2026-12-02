@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Public-playback packaging: turn an approved, published playout into what a
 browser can actually play.
 

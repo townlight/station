@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './operator.css';
@@ -202,7 +202,7 @@ function App(){
     {p.published?.captions_file&&<track kind="captions" src={`/v1/public/playback/${p.id}/captions`} srcLang="en" label="Captions" default/>}
    </video><p>Playback shown here is the published program. If captions were supplied, they are included as a WebVTT track.</p></>}
  </>}</article>)}</section>}
- </main><footer>Townlight Station · AGPL 3.0 · Private staff evidence</footer></>;
+ </main><footer>Townlight Station · Code: Apache-2.0 · Documents: CC BY 4.0 · Private staff evidence</footer></>;
 }
 function Recording({record:r,catalog,stop,attach,play,busy,uploads,upload}:{record:any;catalog:Catalog;stop:(id:string)=>Promise<void>;attach:(id:string,hash:string,request:string)=>Promise<void>;play:(id:string,mode:string,busy:boolean)=>void;busy:boolean;uploads:any[];upload:(body:any)=>Promise<void>}){
  const uploadKey=useRef(crypto.randomUUID());

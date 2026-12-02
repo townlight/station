@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Basic operating workflow: schedule, playout/commit-to-air, approval, playback.
 
 Nothing here publishes automatically. A playout is commit-to-air of a completed

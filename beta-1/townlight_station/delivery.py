@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Explicit Station-owned delivery. No donor app, account or on-air state."""
 from datetime import datetime, timezone
 import hashlib

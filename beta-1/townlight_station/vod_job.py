@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Narrow public-playback packaging adapter (media runtime process).
 
 Remuxes one verified Station program (MPEG-TS carrying H.264 + AAC) into a

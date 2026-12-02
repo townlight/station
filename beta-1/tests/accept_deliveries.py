@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic/headless integration acceptance. Owns disposable PostgreSQL and children.
 Run with a new absolute run directory; needs existing Station deps, ffmpeg, and
 explicit STATION_TEST_PG_BIN / STATION_TEST_MEDIA_RUNTIME paths. No external calls.
