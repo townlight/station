@@ -39,6 +39,43 @@ class BoundaryTests(unittest.TestCase):
                 cfg.initialize_storage()
             self.assertFalse((cfg.data/'identity.json').exists())
 
+    def test_pre_relicense_storage_is_adopted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            cfg=self.config(Path(temp))
+            cfg.data.mkdir()
+            (cfg.data/'identity.json').write_text(json.dumps({**IDENTITY,'license':'AGPL-3.0-only'}))
+            with patch('townlight_station.boundary.os.name','posix'):
+                cfg.initialize_storage()
+            self.assertEqual(json.loads((cfg.data/'identity.json').read_text()),IDENTITY)
+            self.assertFalse((cfg.data/'identity.json.adopting').exists())
+
+    def test_pre_relicense_identity_with_other_version_is_not_adopted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            cfg=self.config(Path(temp))
+            cfg.data.mkdir()
+            (cfg.data/'identity.json').write_text(json.dumps({**IDENTITY,'license':'AGPL-3.0-only','version':'0.0.9'}))
+            with self.assertRaisesRegex(ValueError,'another product'):
+                cfg.initialize_storage()
+            self.assertEqual(json.loads((cfg.data/'identity.json').read_text())['license'],'AGPL-3.0-only')
+
+    def test_unknown_license_is_not_adopted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            cfg=self.config(Path(temp))
+            cfg.data.mkdir()
+            (cfg.data/'identity.json').write_text(json.dumps({**IDENTITY,'license':'GPL-3.0-only'}))
+            with self.assertRaisesRegex(ValueError,'another product'):
+                cfg.initialize_storage()
+
+    def test_current_identity_is_not_rewritten(self):
+        with tempfile.TemporaryDirectory() as temp:
+            cfg=self.config(Path(temp))
+            cfg.data.mkdir()
+            (cfg.data/'identity.json').write_text(json.dumps(IDENTITY))
+            with patch('townlight_station.boundary.os.name','posix'), patch('townlight_station.boundary.os.replace') as replace:
+                cfg.initialize_storage()
+            replace.assert_not_called()
+            self.assertEqual(json.loads((cfg.data/'identity.json').read_text()),IDENTITY)
+
     def test_no_inherited_credentials_or_civiccast_defaults(self):
         with tempfile.TemporaryDirectory() as temp:
             cfg=self.config(Path(temp))

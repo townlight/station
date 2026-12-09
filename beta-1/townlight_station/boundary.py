@@ -103,8 +103,23 @@ class Settings:
         identity = private_path(self.data, 'identity.json')
         if not identity.exists() and any(self.data.iterdir()):
             raise ValueError('Refusing to adopt nonempty unowned storage')
-        if identity.exists() and json.loads(identity.read_text()) != IDENTITY:
-            raise ValueError('Storage belongs to another product/version; explicit migration required')
+        if identity.exists():
+            saved = json.loads(identity.read_text())
+            if saved != IDENTITY:
+                adoptable = (set(saved) == set(IDENTITY) and saved['license'] == 'AGPL-3.0-only'
+                    and IDENTITY['license'] == 'Apache-2.0'
+                    and all(saved[key] == value for key, value in IDENTITY.items() if key != 'license'))
+                if not adoptable:
+                    raise ValueError('Storage belongs to another product/version; explicit migration required')
+                temp = private_path(self.data, 'identity.json.adopting')
+                try:
+                    with temp.open('w', encoding='utf-8') as stream:
+                        json.dump(IDENTITY, stream)
+                    os.replace(temp, identity)
+                finally:
+                    if temp.exists():
+                        temp.unlink()
+                print('Station storage adopted after the Apache-2.0 relicense')
         if os.name == 'nt':
             import win32api
             import win32security

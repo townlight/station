@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Recorder storage made before the Apache-2.0 relicense is adopted on upgrade instead of refused.
+
 - Replaced the withdrawn one-station-week/three-station-week commissioning checks with the current
   exact-candidate fresh-install, configure, run, restart, and four-to-eight-hour beta-soak evidence
   boundary. Added an honest public project-status report and marked historical proof language as
