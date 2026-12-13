@@ -26,7 +26,7 @@ function App(){
  // Polling must not re-render identical state: a fresh object every 2s detaches
  // the DOM node a staff member is clicking (measured: an acceptance click retried
  // until it timed out because the poll kept replacing the button).
- const last=useRef({records:'',schedules:'',playouts:'',air:''});
+ const last=useRef<Record<string,string>>({records:'',schedules:'',playouts:'',air:''});
  const replace=(key:string,value:any,set:(v:any)=>void)=>{
   const serialized=JSON.stringify(value);
   if(last.current[key]===serialized)return;
