@@ -1,0 +1,11 @@
+<Configuration>
+  <vGPU>Disable</vGPU>
+  <Networking>Disable</Networking>
+  <ClipboardRedirection>Disable</ClipboardRedirection>
+  <MemoryInMB>8192</MemoryInMB>
+  <MappedFolders>
+    <MappedFolder><HostFolder>C:\Users\scott\Documents\Codex\2026-11-02\rea\work\combined-candidate\sandbox-coordinated-v3-input</HostFolder><SandboxFolder>C:\TownlightCandidate</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>C:\Users\scott\Documents\Codex\2026-11-02\rea\work\combined-candidate\sandbox-coordinated-v3-evidence</HostFolder><SandboxFolder>C:\TownlightEvidence</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\TownlightCandidate\install-and-verify.ps1</Command></LogonCommand>
+</Configuration>
