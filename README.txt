@@ -14,7 +14,7 @@ Windows 1.9.2.1 historical shared staff release
 
 Station capture remains on the city host. That Suite release supported verified handoff of recording copies to Records for separately approved portal delivery; it does not introduce a standalone Station release.
 
-Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish two physical PCs, recovery on another computer or account, production portal or city network operation, direct MSI upgrade from an earlier version, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
+Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery on another computer or account, production portal or city network operation, direct MSI upgrade from an earlier version, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
 
 Release and downloads · Acceptance and limits · Windows staff workflow guide
 
