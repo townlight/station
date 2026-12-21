@@ -1,14 +1,26 @@
 # Station recorder in Windows
 
-Windows 1.9.1.1 improves the clerk workflows for Records, Meetings, and Code, adds Open Hall icons, and fixes the ten-second Station preview.
+## Windows 1.13.0.1 current release
 
-Windows 1.9.1.1 is a signed public beta. See the acceptance summary for the verified workflows and artifact identities. Set up Station during Townlight first run. Read the acceptance summary before upgrading.
+Townlight for Windows 1.13.0.1 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.1/ACCEPTANCE-Windows-1.13.0.1.md).
+
+This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.13.0.1](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.1).
+
+For an existing city, make and verify a backup, close Townlight, run the signed Windows 1.13.0.1 MSI, then reopen Townlight under the same Windows account and existing profile. Townlight for Windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+
+The 1.13.0.1 installer ships Station 0.4.4. See the [current manual](USER-MANUAL.md).
+
+Station 0.4.4 ships in Townlight for Windows 1.13.0.1. The ten-second input test allows time for the camera and microphone to start before timing the clip. From a saved meeting in Townlight, open Station with that meeting selected. An operator chooses the input and starts recording. Use the meeting title to find the recording, then choose a Records request to attach a verified copy privately for review.
+
+## Earlier releases
+
+### Windows 1.9.1.1 Station recorder release
+
+Windows 1.9.1.1 improved the clerk workflows for Records, Meetings, and Code, added Open Hall icons, and fixed the ten-second Station preview.
+
+Windows 1.9.1.1 was a signed public beta. See the acceptance summary for the verified workflows and artifact identities. Set up Station during Townlight first run. Read the acceptance summary before upgrading.
 
 [Release and downloads](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.9.1.1) · [Acceptance and limits](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.9.1.1/ACCEPTANCE-Windows-1.9.1.1.md).
-
-The 1.9.1.1 installer ships Station 0.4.4. See the [current manual](USER-MANUAL.md).
-
-Station 0.4.4 is prepared for the next Windows candidate. The ten-second input test allows time for the camera and microphone to start before timing the clip. From a saved meeting in Townlight, open Station with that meeting selected. An operator chooses the input and starts recording. Use the meeting title to find the recording, then choose a Records request to attach a verified copy privately for review.
 
 # Townlight Station service boundary
 
