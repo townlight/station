@@ -637,7 +637,7 @@ Glossary
 
   Canonical record                    The owning product’s retained identity and saved version, rather than an editable copied label.
 
-  Composition                         The selected set of desktop modules; inspections-preview exposes the eight staff products.
+  Composition                         The selected set of desktop modules; inspections-preview, the profile Windows 1.13.0.1 installs, includes all 22 modules.
 
   Corresponding source                The source/build material matching the delivered covered program, subject to its license.
 
