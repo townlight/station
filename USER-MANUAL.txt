@@ -14,14 +14,14 @@ Windows 1.9.2.1 historical shared staff release
 
 Station capture remains on the city host. That Suite release supported verified handoff of recording copies to Records for separately approved portal delivery; it does not introduce a standalone Station release.
 
-Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery on another computer or account, production portal or city network operation, direct MSI upgrade from an earlier version, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
+Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery under another Windows account, on a production portal or in city network operation, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
 
 Release and downloads · Acceptance and limits · Windows staff workflow guide
 
 Clerk and operator
 
-1.  Install Townlight and complete normal first-run setup with the full Windows profile or a custom selection that includes Meetings and Records (Station is bundled). Finishing setup provisions the bundled recorder, a private database and Windows sign-in task. No PostgreSQL, Python or media-runtime installation commands are needed. Existing installations use Settings → Modules → Townlight Station → Set up meeting recording.
-2.  Keep Windows signed in and the computer awake while recording. The recorder runs in that user’s device-access session, independently of the Townlight window. It is not a multi-user server or a full PEG station. Closing the recorder tab does not stop a recording.
+1.  Install Townlight and complete normal first-run setup with the profile labeled Townlight Inspections candidate (it installs all 22 modules) or a custom selection that includes Meetings and Records (Station is bundled). Finishing setup provisions the bundled recorder, a private database and Windows sign-in task. No PostgreSQL, Python or media-runtime installation commands are needed. Existing installations use Settings → Modules → Townlight Station → Set up meeting recording.
+2.  Keep Windows signed in and the computer awake while recording. The recorder runs in that user’s device-access session, independently of the Townlight window. It is not a multi-user server or a full public, educational and government (PEG) access television station. Closing the recorder tab does not stop a recording.
 3.  Sign in with an existing authorized staff account. From Meetings choose Open / reconnect to meeting recorder. Select a meeting and its agenda items. In input setup, find devices, choose one camera/capture device and one microphone, and save. Select Record 10-second input test. Station starts timing once it captures media, so the first run can take longer than ten seconds. Play the clip to check the picture and sound before recording the meeting. This test clip is temporary and is not a canonical meeting record. Windows camera/microphone privacy settings and exclusive device use still apply. Configured UDP MPEG-TS input remains supported.
 4.  Start the meeting recording. The default duration limit is eight hours, with a 64 GiB file limit and at least 1 GiB reserved disk space. Admission estimates the configured duration and bitrate. Free space is monitored while recording; low space or a limit requests a graceful stop and displays the reason. These are configured limits. Plan space for the recording, its Records copy and backups. Sleep, sign-out, power failure and unavailable hardware can interrupt capture. Station needs a fast PC: it records 1080p at 30 frames per second on the processor only (no graphics-card encoder). Make a test recording of a few minutes before relying on it.
 5.  An open operator page renews its fifteen-minute session against the current Townlight staff authority. Sign-out, revoked permissions and the underlying staff-session expiry still take effect. Reopen from Townlight to reconnect to an existing recording; reconnect never starts a second recording. Select Stop recording to drain and finalize the file.
@@ -29,7 +29,7 @@ Clerk and operator
 
 Administrator and recovery
 
-Station setup uses bundled native dependencies and its existing pinned CivicCast media implementation; it never starts or changes CivicCast or CivicCast Lab. The per-user logon task owns a separate PostgreSQL instance on loopback port 15435; Station’s API listens only on 127.0.0.1:8756. Townlight’s existing staff authority remains on its configured Suite origin. Protected settings and database credentials remain in the recorder data directory, under the selected city data location. Setup refuses unrelated nonempty storage or an unrelated task with the same name. Retry setup after correcting readiness errors; inspect the private background, PostgreSQL, API and worker logs when needed.
+Station setup uses bundled native dependencies and its existing pinned CivicCast (a separate meeting-broadcast product) media implementation; it never starts or changes CivicCast or CivicCast Lab. Station runs as a background recorder for the signed-in Windows account, with a private database and a local service that is not exposed to the network. Townlight’s existing staff authority remains on its configured Suite origin. Protected settings and database credentials remain in the recorder data directory, under the selected city data location. Setup refuses unrelated nonempty storage or an unrelated task with the same name. Retry setup after correcting readiness errors; inspect the private background, PostgreSQL, API and worker logs when needed.
 
 Use Check recorder readiness, Back up Station, and Restore Station backup in Settings → Modules. Finish queued and active recordings before backup or restore. Backups contain a PostgreSQL dump, recording/ingest files, saved source choices and a SHA-256 member manifest; they omit credentials and native executables. Restore verifies the members, creates a pre-restore recovery copy, and restores into this installation’s separately protected database. Recheck input selection afterward. A Suite backup includes a coherent Station backup when paired; it does not copy the running Station database or its secrets. Suite restore preserves that live private directory and applies the included Station backup separately.
 
@@ -43,11 +43,11 @@ Use Check recorder readiness, Back up Station, and Restore Station backup in Set
 
 Release and downloads · Acceptance and limits.
 
-Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery on another computer or account, production portal or city network operation, direct MSI upgrade from an earlier version, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
+Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery under another Windows account, on a production portal or in city network operation, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
 
 Save the selected camera and microphone, then select Record 10-second input test. Station starts timing once it captures media, so the first use can take longer than ten seconds. Play the clip and confirm picture and sound before recording the meeting. Station manual.
 
-Windows x64 Beta 1 · MSI 1.13.0.1
+Townlight for Windows 1.13.0.1 (signed public beta)
 
 Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
@@ -88,7 +88,7 @@ Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 sup
 
 Using this manual
 
-Townlight Station helps station operators, clerks, records staff and deployment administrators. Station adapts a pinned CivicCast media implementation into an independent Townlight boundary. It captures managed files or configured live UDP MPEG-TS, retains canonical meeting/agenda context, and hands verified recording evidence to Records. Scheduling, playout, approval and local playback have distinct controls.
+Townlight Station helps station operators, clerks, records staff and deployment administrators. Station adapts a pinned CivicCast media implementation (CivicCast is a separate meeting-broadcast product) into an independent Townlight boundary. It captures managed files or configured live UDP MPEG-TS, retains canonical meeting/agenda context, and hands verified recording evidence to Records. Scheduling, playout, approval and local playback have distinct controls.
 
 Staff should begin with First run and Daily workflow. Administrators should also read Architecture, Technical specifications, Configuration, Security and Recovery. Developers should use the exact API/data dictionary and examples. The table of contents and alphabetical subject index link to the relevant sections in the HTML edition; the PDF preserves headings and searchable text. An editable Word edition is included with the same documentation companion.
 
@@ -120,15 +120,15 @@ First run
 
 Fresh installation
 
-For a new city, install the signed Townlight Windows 1.13.0.1 MSI and complete first-run under the intended named Windows account with an empty database and a new profile. Current release acceptance: ACCEPTANCE-Windows-1.13.0.1.md.
+For a new city, install the signed Townlight Windows 1.13.0.1 MSI and complete first-run under the intended named Windows account with an empty database and a new profile. Current release acceptance: the acceptance and limits record.
 
 1.  Download the signed MSI, matching source companion and checksums from the public Windows release.
 2.  Verify the MSI hash and Authenticode publisher before installation. See the Windows acceptance summary for the tested setup.
-3.  Launch Townlight under the intended Windows account and choose storage folders. On the setup screen, choose the full bundled profile labeled Townlight Inspections candidate; it includes all 22 modules: Core, Records, Meetings, Code, Access, Notice, Zoning, Planning, Permitting, Inspections, Boards & Commissions, Contracts, Procurement, Data, Budget, Grants, 311, Communications, Parks, Utilities, Library and Elections.
+3.  Launch Townlight under the intended Windows account and choose storage folders. On the setup screen, choose the profile labeled Townlight Inspections candidate (it installs all 22 modules): Core, Records, Meetings, Code, Access, Notice, Zoning, Planning, Permitting, Inspections, Boards & Commissions, Contracts, Procurement, Data, Budget, Grants, 311, Communications, Parks, Utilities, Library and Elections.
 4.  Enter the city profile, time zone and contacts. Create the first named local administrator, sign in and choose protected backup storage. Continue without local AI is valid for the deterministic workflows.
 5.  Select Run Health Check, then choose Finish setup; in System Health, if Prepare Records appears, choose it and follow its prompts, otherwise skip it.
 6.  Create named staff through Settings. Import authorized sources using each product’s source library. All examples in this package are synthetic; they are not municipal authority.
-7.  Set up Station during first run with the full profile or with Meetings and Records selected. On an existing installation, open Settings → Modules → Townlight Station → Set up meeting recording. Configure vision explicitly only if automatic photo drafting is selected.
+7.  Set up Station during first run with the profile labeled Townlight Inspections candidate or with Meetings and Records selected. On an existing installation, open Settings → Modules → Townlight Station → Set up meeting recording. Configure vision explicitly only if automatic photo drafting is selected.
 
 Daily workflow
 
@@ -246,17 +246,17 @@ Future scheduled intent survives restart. A claimed/dispatched schedule must not
 
 Visible failed/interrupted states and error text in the operator are the existing alert mechanism for this beta. Preserve the private process logs and attempt evidence. Reopen a normal operator ticket after API restart; do not replay an old ticket or bypass current staff authority. Restore Station’s database and its matching media as one recovery set, separately from Core’s native backup. Recheck original/output hashes and intended state after restoration. No automatic repair or database reset is implied by restart.
 
-Source contracts: townlight_station/operations.py, worker.py, airplay.py, operator.py, the pinned media profile and station/operator-ui/src/operator.tsx. Service request models are in the Station API companion. The three suite-side Station paths in its OpenAPI download are not the full separate /v1 service schema.
+Source contracts: the Station operations, worker, playout and operator components, the pinned media profile and the operator interface. Service request models are in the Station API companion. The three suite-side Station paths in its OpenAPI download are not the full separate /v1 service schema.
 
 Technical specifications
 
 Runtime and storage
 
-The 1.9.1.1 physical Station camera and microphone test applies only to that historical release. Current Windows 1.13.0.1 acceptance is documented in the release summary. Its native shell uses Rust 2021, Tauri 2 and Microsoft WebView2; browser assets are JavaScript built with Vite 8.1.6. This describes the native desktop frontend; Station has a separate React operator, specified below or in its product manual. Canonical business workflows use bundled CPython 3.13.5, FastAPI, Pydantic, SQLAlchemy and Alembic, with PostgreSQL 17 / PostGIS and managed original files. Bundled dependency versions are recorded with the release evidence. Package minimum Python requirements can differ from the bundled executable; the metadata reference preserves both. No stack rewrite is implied by the beta label.
+The 1.9.1.1 physical Station camera and microphone test applies only to that historical release. Current Windows 1.13.0.1 acceptance is documented in the release summary. Its native shell uses Rust 2021, Tauri 2 and Microsoft WebView2; browser assets are JavaScript built with Vite 8.4.2. This describes the native desktop frontend; Station has a separate React operator, specified below or in its product manual. Canonical business workflows use bundled CPython 3.13.5, FastAPI, Pydantic, SQLAlchemy and Alembic, with PostgreSQL 17 / PostGIS and managed original files. Bundled dependency versions are recorded with the release evidence. Package minimum Python requirements can differ from the bundled executable; the metadata reference preserves both. No stack rewrite is implied by the beta label.
 
 The native transport is fixed to loopback 127.0.0.1:15480; PostgreSQL uses the configured local runtime port (default 15432). Optional local model service defaults to 127.0.0.1:15434. Those are deployment defaults, not internet endpoints. The runtime has health, module and readiness endpoints; readiness is stronger than process existence. The task queue is the existing local Core task infrastructure, not an assertion that a separate Redis service is required for this desktop composition.
 
-The default native profile is %LOCALAPPDATA%\CivicSuite; the historical directory name remains part of compatibility. Do not rename it to Townlight. A configured TOWNLIGHT_PROFILE_ROOT must be absolute. Local configuration and secrets live under that profile; protected managed files and database state must be backed up coherently. Source/runtime identity is distinct from a product’s display label.
+The default native profile is the application-data folder Townlight creates for your Windows account; the historical directory name remains part of compatibility. Do not rename it. A configured TOWNLIGHT_PROFILE_ROOT must be absolute. Local configuration and secrets live under that profile; protected managed files and database state must be backed up coherently. Source/runtime identity is distinct from a product’s display label.
 
 Data and consistency
 
@@ -288,170 +288,7 @@ queued and running do not make content available as completed. Completion requir
 
 Configuration and administration
 
-Prepare the normally activated synthetic profile
-
-This procedure describes a future isolated beta installation. Documentation generation does not execute it. Complete normal Townlight Setup under the intended Windows account, select inspections-preview, sign in, and use Prepare Records. Keep the native database running and confirm the canonical runtime is ready. Use that account’s actual profile path; the default is %LOCALAPPDATA%\CivicSuite. Do not create session files, seed accounts or force domain_enabled=True.
-
-Station needs its own database and initially empty absolute data directory. It uses the same named Townlight staff authority through an additional configured loopback suite process. It does not launch or modify CivicCast. No SCM installation, registry edit or replacement of the desktop’s fixed-origin service is needed.
-
-The examples reserve suite port 15481, Station port 8756 and synthetic UDP input port 19000. Choose unused ports and change both configured origins together if needed. Never point these instructions at a city’s live profile or data. Use the actual installation directory if Townlight was installed elsewhere.
-
-Store the independent test configuration
-
-Run the following in a deployment PowerShell session under the same Windows user. Keep this session for startup and shutdown. The dedicated parent holds configuration/logs; its data child is Station’s initially empty managed store.
-
-    $profilePath = Join-Path $env:LOCALAPPDATA 'CivicSuite'
-    $control = Join-Path $profilePath 'runtime\python\python.exe'
-    $payload = 'C:\Program Files\Townlight\_up_\runtime\payload\station'
-    $stationRoot = Join-Path $env:LOCALAPPDATA 'TownlightStation-Synthetic'
-    if (-not (Test-Path -LiteralPath $control)) { throw 'Complete normal Townlight setup first.' }
-    if (Test-Path -LiteralPath $stationRoot) { throw 'Existing Station directory: inspect it; do not overwrite.' }
-    New-Item -ItemType Directory -Path $stationRoot | Out-Null
-    $account = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-    & icacls.exe $stationRoot /inheritance:r /grant:r "${account}:(OI)(CI)F" '*S-1-5-18:(OI)(CI)F' | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot protect Station configuration directory.' }
-    New-Item -ItemType Directory -Path (Join-Path $stationRoot 'data'),(Join-Path $stationRoot 'logs') | Out-Null
-    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-    $randomBytes = New-Object byte[] 32
-    $rng.GetBytes($randomBytes)
-    $rng.Dispose()
-    $stationPassword = -join ($randomBytes | ForEach-Object { $_.ToString('x2') })
-    $stationPassword | ConvertTo-SecureString -AsPlainText -Force | ConvertFrom-SecureString |
-      Set-Content -LiteralPath (Join-Path $stationRoot 'station-password.dpapi')
-    Remove-Variable stationPassword,randomBytes
-
-The password file uses the current Windows user’s DPAPI protection. It is not portable to a different user or machine without an explicit credential/recovery decision. Keep it out of source control, support bundles and public documentation. Reuse this protected configuration on restart rather than creating another database or password.
-
-In the same session, establish the exact process environment. On a later restart, set $profilePath, $control, $payload and $stationRoot to these same existing locations, then repeat this environment/start section, not the first-time provisioning section.
-
-    $secret = Get-Content -LiteralPath (Join-Path $stationRoot 'station-password.dpapi') -Raw |
-      ConvertTo-SecureString
-    $stationPassword = [System.Net.NetworkCredential]::new('', $secret).Password
-    $nativePassword = (Get-Content -LiteralPath (Join-Path $profilePath 'config\secrets\postgres-password.txt') -Raw).Trim()
-    $encodedNative = [uri]::EscapeDataString($nativePassword)
-    $env:TOWNLIGHT_PROFILE_ROOT = $profilePath
-    $env:TOWNLIGHT_DATA_DIR = Join-Path $profilePath 'Data'
-    $env:TOWNLIGHT_FILE_STORAGE_DIR = Join-Path $profilePath 'Data\files'
-    $env:DATABASE_URL = "postgresql+asyncpg://townlight:${encodedNative}@127.0.0.1:15432/townlight"
-    $env:TOWNLIGHT_PRODUCT_PROFILE = 'inspections-preview'
-    $env:PORTAL_MODE = 'private'
-    $env:TOWNLIGHT_RUNTIME_HOST = '127.0.0.1'
-    $env:TOWNLIGHT_RUNTIME_PORT = '15481'
-    $env:TOWNLIGHT_STATION_URL = 'http://127.0.0.1:8756'
-    $env:TOWNLIGHT_STATION_SUITE_URL = 'http://127.0.0.1:15481'
-    $env:TOWNLIGHT_STATION_DATA_ROOT = Join-Path $stationRoot 'data'
-    $env:TOWNLIGHT_STATION_DATABASE_URL = "postgresql+psycopg2://townlight_beta_station_app:${stationPassword}@127.0.0.1:15432/townlight_beta_station"
-    $env:TOWNLIGHT_STATION_MEDIA_SOURCE = Join-Path $payload 'media-source'
-    $env:TOWNLIGHT_STATION_MEDIA_PYTHON = Join-Path $payload 'runtime\python.exe'
-    $env:TOWNLIGHT_STATION_MEDIA_RUNTIME = Join-Path $payload 'runtime'
-    $env:TOWNLIGHT_STATION_FFPROBE = Join-Path $payload 'bin\ffprobe.exe'
-    $env:PYTHONNOUSERSITE = '1'
-    $env:PYTHONDONTWRITEBYTECODE = '1'
-    Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
-    Remove-Variable nativePassword,encodedNative,stationPassword,secret
-
-Use the actual native PostgreSQL port/database/user if the deployment differs from the accepted defaults. Environment changes here apply to children of this shell, not the already running native supervisor. Keep secrets out of command arguments and output. The paired runtime deliberately uses normal verify_activation through its standard module entry point.
-
-Provision the Station database once
-
-This first-time step creates only the dedicated synthetic role/database. Its role owns that database and its Station schema, with no superuser/global administration grant. It connects to the normally provisioned local database using the current profile’s protected credential. Existing role/database names cause a refusal before creation; do not drop or repurpose them automatically.
-
-    @'
-    import os
-    from pathlib import Path
-    import psycopg2
-    from psycopg2 import sql
-    from sqlalchemy.engine import make_url
-
-    url = make_url(os.environ['TOWNLIGHT_STATION_DATABASE_URL'])
-    profile = Path(os.environ['TOWNLIGHT_PROFILE_ROOT'])
-    password = (profile/'config/secrets/postgres-password.txt').read_text().strip()
-    conn = psycopg2.connect(host='127.0.0.1', port=15432, user='townlight',
-                            password=password, dbname='postgres')
-    conn.autocommit = True
-    try:
-        with conn.cursor() as cur:
-            cur.execute('SELECT 1 FROM pg_roles WHERE rolname=%s', (url.username,))
-            role_exists = cur.fetchone() is not None
-            cur.execute('SELECT 1 FROM pg_database WHERE datname=%s', (url.database,))
-            if role_exists or cur.fetchone() is not None:
-                raise RuntimeError('Dedicated role/database already exists; inspect before continuing')
-            cur.execute(sql.SQL('CREATE ROLE {} LOGIN PASSWORD %s').format(
-                sql.Identifier(url.username)), (url.password,))
-            cur.execute(sql.SQL('CREATE DATABASE {} OWNER {}').format(
-                sql.Identifier(url.database), sql.Identifier(url.username)))
-    finally:
-        conn.close()
-    '@ | & $control -B -
-    if ($LASTEXITCODE -ne 0) { throw 'Station database provisioning did not complete; inspect before retrying.' }
-    & $control -B -m townlight_station.cli migrate
-    if ($LASTEXITCODE -ne 0) { throw 'Station migration failed; retain logs and inspect the dedicated schema.' }
-
-If database creation fails after the role was created, the operation is partially complete: inspect that exact owned role/database before resuming. Do not rerun against guessed names or remove unrelated objects. On normal restarts, the database already exists; skip creation and use the existing identity. migrate is explicit; API requests do not substitute for schema migration.
-
-Start and check the paired processes
-
-Use the same configured session. The standard suite entry point verifies the existing native activation. Check readiness of that exact paired origin, not only the desktop’s canonical port. Startup below creates hidden children with private log files and records their identities; it does not focus windows or install services.
-
-    $owned = @()
-    function Start-StationRole([string]$name, [string[]]$arguments) {
-      $p = Start-Process -FilePath $control -ArgumentList $arguments -WindowStyle Hidden -PassThru `
-        -RedirectStandardOutput (Join-Path $stationRoot "logs\$name.out.log") `
-        -RedirectStandardError (Join-Path $stationRoot "logs\$name.err.log")
-      $script:owned += [pscustomobject]@{ Name=$name; Id=$p.Id; StartTime=$p.StartTime; Path=$p.Path }
-      $script:owned | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stationRoot 'owned-processes.json')
-      return $p
-    }
-    function Wait-StationReady([string]$url, $process) {
-      for ($attempt=0; $attempt -lt 40; $attempt++) {
-        if ($process.HasExited) { throw "Owned process exited; inspect logs for $url" }
-        try {
-          $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 2
-          if ($response.StatusCode -eq 200) { return }
-        } catch { }
-        Start-Sleep -Milliseconds 250
-      }
-      throw "Readiness not established: $url; inspect the owned logs"
-    }
-    $suite = Start-StationRole 'paired-suite' @('-B','-m','townlight_runtime.services')
-    Wait-StationReady 'http://127.0.0.1:15481/ready' $suite
-    $api = Start-StationRole 'station-api' @('-B','-m','townlight_station.cli','serve','--port','8756')
-    Wait-StationReady 'http://127.0.0.1:8756/health' $api
-    $worker = Start-StationRole 'station-worker' @('-B','-m','townlight_station.cli','worker')
-    # Only for the on-air profile:
-    $air = Start-StationRole 'station-air' @('-B','-m','townlight_station.cli','air')
-    $owned | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stationRoot 'owned-processes.json')
-
-Before launching, confirm ports 15481 and 8756 are unused. If readiness fails, inspect the relevant logs and retained profile/schema state; do not start another copy. A port that answers belongs to the intended process only when its ownership is established. A single worker owns a database. worker --once performs a bounded pass; it is not the normal continuous worker. The air role follows durable on-air state and emits the local program; it does not commission a physical transmitter or CDN. Its currently configured local output is under Station’s air directory. Back up the dedicated database and media together; Core’s native backup does not cover them.
-
-Configure a live input and open the operator
-
-Create live-sources.json under the Station data directory with the following fictional input. An actual sender must supply UDP MPEG-TS to that receiver; this configuration alone does not generate a signal.
-
-    [{"id":"synthetic-chamber","label":"Synthetic chamber feed","kind":"udp-mpegts","address":"127.0.0.1","port":19000}]
-
-At most 32 rows are accepted. IDs are unique 1–64 letters/digits/underscore/hyphen; labels have 1–100 characters; IPv4 and ports 1024–65535 are validated. Each row has exactly the five shown keys. Protect the source network; UDP is not authenticated. Then, under the same signed-in native account:
-
-    & $control -B -m townlight_station.cli operator --profile-root $profilePath --port 8756
-
-This normal operator command opens the operator for a future staff exercise. It reads the native session and exchanges a one-use launch ticket; it does not seed authority or put the native proof in a URL. Ticket expiry is 60 seconds, operator cookie lifetime 900 seconds, with at most 256 outstanding tickets/sessions each. Reopen normally after expiration, API restart or sign-out. Changing database/configuration identities does not repair a staff permission refusal.
-
-Bounds and shutdown
-
-Default encoding is 1920×1080, 30 fps, 6000 kbps. Optional Station variables permit MAX_SECONDS 10–86400 (default 7200), even WIDTH 320–3840 and HEIGHT 180–2160, FPS 1–60 and BITRATE_KBPS 128–50000; each is prefixed TOWNLIGHT_STATION_. The media source lock and exclusive data identity are verified before use. The dedicated database name must end in _station; unowned nonempty storage and escaping/reparse paths are refused. The existing SCM entry point is not a claim of installed service acceptance.
-
-To finish an exercise, stop live capture from the operator and wait for its completed or failed terminal state. Wait for any recording/playout work to finish, cancel unwanted future schedules, sign out and preserve the evidence/logs. The air role starts a separate media child; force-stopping only its parent does not run Python cleanup. Stop only the process trees you started, checking each root’s identity before using a saved PID:
-
-    foreach ($entry in @($owned | Sort-Object StartTime -Descending)) {
-      $process = Get-Process -Id $entry.Id -ErrorAction SilentlyContinue
-      if ($process -and $process.StartTime -eq $entry.StartTime -and $process.Path -eq $entry.Path) {
-        & taskkill.exe /PID $process.Id /T /F | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Owned process tree did not stop; inspect before proceeding.' }
-        $process.WaitForExit()
-      }
-    }
-
-Retain the ownership file if the shell must close; parse and verify its actual process paths/start times before acting. Do not terminate the native database/supervisor or CivicCast. Interrupting a worker during a job preserves an interrupted attempt, not completed media; recovery is described in the Station operating procedure. Clear secret-bearing environment values when closing the dedicated deployment shell. Do not delete the database/data root to “reset” an uncertain result.
+Maintainers: see the acceptance runbook (docs/acceptance-runbook.md).
 
 API and integration examples
 
@@ -474,7 +311,7 @@ A synthetic write with subsequent readback
 
 This example demonstrates the existing Meetings HTTP contract in an isolated exercise. It is intentionally fictional. It does not start a service. Its authentication setup is included so it can be run independently under the signed-in synthetic account. If a write times out, inspect current records before repeating it.
 
-    $profilePath = Join-Path $env:LOCALAPPDATA 'CivicSuite'
+    $profilePath = '<your Townlight native profile folder>'
     $sessionPath = Join-Path $profilePath 'config/local-session.json'
     $session = Get-Content -LiteralPath $sessionPath -Raw | ConvertFrom-Json
     $headers = @{ 'X-Townlight-Session' = $session.session_hash }
@@ -522,7 +359,7 @@ MCP and automation boundary
 
 No direct product MCP server is exposed by the accepted Townlight desktop or Station boundary. Do not configure an invented townlight mcp command or assume an AI client has staff permissions. The integration surfaces for this beta are native IPC, the documented HTTP APIs, source bundle imports, exact exports and the existing Station CLI.
 
-The bundled transcription code includes a TextFlowKit MCP adapter as a separate source capability. It offers job-based transcribe_media, get_transcript, list_jobs, get_job_status and export_transcript, and additional tools declared in that adapter. It uses stdio first and optional Streamable HTTP, with the MCP SDK as an optional extra. It is not automatically launched, authenticated as Townlight staff or accepted as a Townlight product MCP deployment. This documentation does not add such a service.
+The bundled transcription code includes a optional transcription adapter as a separate source capability. It offers job-based transcribe_media, get_transcript, list_jobs, get_job_status and export_transcript, and additional tools declared in that adapter. It uses stdio first and optional Streamable HTTP, with the MCP SDK as an optional extra. It is not automatically launched, authenticated as Townlight staff or accepted as a Townlight product MCP deployment. This documentation does not add such a service.
 
 For a transcription client already provisioned separately, an illustrative tool call is:
 
@@ -598,7 +435,7 @@ Software license and rights
 
 Current Townlight-owned distributions identified in this release use Apache-2.0 for code and CC BY 4.0 for documents. The full license is supplied with this documentation and with the source companion. The license governs rights to run, copy, modify and convey the covered software; these operational terms do not add restrictions to those rights. Historical grants and dependency licenses retain their own terms. CivicCast remains a separate product and is not relicensed by this documentation work.
 
-When conveying covered software, retain applicable notices and provide the corresponding source and installation/build information required by the license. For a modified version supporting remote network interaction, retain the NOTICE and attribution information required by Apache-2.0. The companion archive identifies the source for this release; a link to a different public branch is not a substitute for the matching source. Read the supplied license for the complete conditions. See the GNU license reference and GNU licensing FAQ.
+When conveying covered software, retain applicable notices and provide the corresponding source and installation/build information required by the license. For a modified version you redistribute, include a copy of the License and retain the required notices, as section 4 of the Apache License, Version 2.0 describes. The companion archive identifies the source for this release; a link to a different public branch is not a substitute for the matching source. Read the supplied license for the complete conditions. See the GNU license reference and GNU licensing FAQ.
 
 Data ownership and access
 
@@ -626,7 +463,7 @@ Use the project’s existing SUPPORT and SECURITY guidance for its matching repo
 
 Ending a beta exercise and document changes
 
-When an organization ends testing, it controls retention/export and removes access according to its policy. Uninstall may retain data; back up and inspect the selected removal options. Ending an exercise does not revoke rights already granted by Apache-2.0. Later software/documentation versions must identify their changed candidate and scope; historical receipts retain their original identities. These terms do not claim that a city has accepted a contract merely by reading a manual.
+When an organization ends testing, it controls retention/export and removes access according to its policy. Uninstall may retain data; back up and inspect the selected removal options. Ending an exercise does not revoke rights already granted by Apache-2.0. Later software/documentation versions must identify their changed release and scope; historical receipts retain their original identities. These terms do not claim that a city has accepted a contract merely by reading a manual.
 
 Glossary
 
@@ -637,7 +474,7 @@ Glossary
 
   Canonical record                    The owning product’s retained identity and saved version, rather than an editable copied label.
 
-  Composition                         The selected set of desktop modules; inspections-preview, the profile Windows 1.13.0.1 installs, includes all 22 modules.
+  Composition                         The selected set of desktop modules; the profile labeled Townlight Inspections candidate (it installs all 22 modules) is the profile Windows 1.13.0.1 installs.
 
   Corresponding source                The source/build material matching the delivered covered program, subject to its license.
 
@@ -687,21 +524,15 @@ Operating subject links
 
 - Apply the caption profile — Apply the caption profile.
 - Approve and publish local playback — Approve and publish local playback.
-- Bounds and shutdown — Bounds and shutdown.
 - Check playout and commit deliberately — Check playout and commit deliberately.
-- Configure a live input and open the operator — Configure a live input and open the operator.
-- Prepare the normally activated synthetic profile — Prepare the normally activated synthetic profile.
-- Provision the Station database once — Provision the Station database once.
 - Recover without replaying unknown work — Recover without replaying unknown work.
 - Schedule a recording and interpret its state — Schedule a recording and interpret its state.
 - Scheduling playout and recovery — Scheduling playout and recovery.
-- Start and check the paired processes — Start and check the paired processes.
-- Store the independent test configuration — Store the independent test configuration.
 - Take a live override and return — Take a live override and return.
 
 Source and document control
 
-This manual covers Station 0.4.4 bundled in current Windows 1.13.0.1. See ACCEPTANCE-Windows-1.13.0.1.md for the exact current tests. Older hardware evidence is distinct from current signed synthetic tests.
+This manual covers Station 0.4.4 bundled in current Windows 1.13.0.1. See the acceptance and limits record for the exact current tests. Older hardware evidence is distinct from current signed synthetic tests.
 
 Workflow subject index
 
@@ -826,23 +657,10 @@ A failed preparation (for example missing Station OAuth configuration or failed 
 
 Live sender state is in the recording’s details.civiccast_delivery; its final byte count and per-attempt status/log files stay with the private recording. On capture-worker restart, an interrupted feed is marked interrupted rather than left appearing to send. Stop/reap is bounded even if the network child hangs. No feed is automatically re-aired after recovery.
 
-Verification and release status
-
-tests/accept_deliveries.py exercises the real Station API/store/media/remux, CivicCast’s pinned SRT source adapter and real YouTube file-upload client using a disposable PostgreSQL cluster, generated audio/video, synthetic staff authority and httpx.MockTransport for Google. No city systems or external publication are involved. tests/accept_delivery_ui.cjs drives the actual compiled operator controls in headless Chromium with synthetic API responses. Existing boundary/ operations checks and TypeScript compilation also apply.
-
-Example invocation from a development environment with existing dependencies:
-
-    $env:PYTHONPATH = (Resolve-Path ./beta-1).Path
-    $env:STATION_TEST_PG_BIN = '<postgres-bin>'
-    $env:STATION_TEST_MEDIA_RUNTIME = '<station-media-runtime>'
-    python -B ./beta-1/tests/accept_deliveries.py <new-output-dir>
-
-Use a new output directory; the script starts/stops only its owned disposable cluster and children. See the task’s retained acceptance receipts for actual results. This evidence establishes the new source wiring synthetically. It does not replace CivicCast’s already established real YouTube delivery evidence, nor claim a new real YouTube upload, physical cable broadcast, signed installer or Sandbox acceptance of this extension. Published Beta 1 artifacts stay unchanged.
-
 Delivery subject index
 
 - CivicCast live feed
 - YouTube: explicit completed recording upload; visibility; receipt and reconciliation.
-- Schema4: durable upload intent; existing evidence retained.
+- Database schema update: durable upload intent; existing evidence retained.
 
 The resident portal is deployed separately. See the Townlight Portal Guide for its workflow and acceptance limits.
