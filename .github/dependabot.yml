@@ -18,6 +18,20 @@ updates:
     interval: weekly
   open-pull-requests-limit: 5
   groups:
+    # Partner packages must move together.
+    react:
+      patterns:
+        - "react"
+        - "react-dom"
+        - "@types/react"
+        - "@types/react-dom"
+    vite:
+      patterns:
+        - "vite"
+        - "vitest"
+        - "@vitest/*"
+        - "@vitejs/*"
+        - "@testing-library/jest-dom"
     npm-minor-patch:
       patterns:
         - "*"

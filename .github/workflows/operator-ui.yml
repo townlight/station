@@ -1,0 +1,25 @@
+name: Operator screen build
+on:
+  pull_request:
+    paths: ['beta-1/operator-ui/**', '.github/workflows/operator-ui.yml']
+  push:
+    paths: ['beta-1/operator-ui/**', '.github/workflows/operator-ui.yml']
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  operator-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: beta-1/operator-ui
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
