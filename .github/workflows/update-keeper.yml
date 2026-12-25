@@ -1,0 +1,35 @@
+name: Update keeper
+
+# Merges Dependabot pull requests when every test is green. Opens an issue for the
+# owner when a test fails. How it works:
+# https://github.com/townlight/.github/tree/main/update-keeper
+on:
+  workflow_run:
+    workflows: [Operator screen build, CodeQL, Windows component contracts]
+    types: [completed]
+    branches: ['dependabot/**']
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print what would happen
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  keep:
+    permissions:
+      actions: write
+      checks: read
+      contents: write
+      issues: write
+      pull-requests: write
+      statuses: write
+    uses: townlight/.github/.github/workflows/update-keeper.yml@main
+    with:
+      required: 'operator-ui, analyze, windows-contracts'
+      dispatch: 'operator-ui.yml, codeql.yml, windows-contracts.yml'
+      dry_run: ${{ inputs.dry_run || false }}
