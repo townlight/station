@@ -1,16 +1,18 @@
 # Station recorder in Windows
 
-## Windows 1.13.0.2 current release
+## Windows 1.13.0.3 current release
 
-Townlight for Windows 1.13.0.2 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.2/ACCEPTANCE-Windows-1.13.0.2.md).
+Townlight for Windows 1.13.0.3 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md).
 
-This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.13.0.2](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.2).
+Townlight for Windows 1.13.0.3 is a feature update. It adds the Request pile and draft answers to Townlight Records on Windows: a clerk can bring in public records requests from email files, lists, or a read-only mailbox, count due dates under the Colorado and Massachusetts records laws, and draft, approve, and send answers one request at a time. It adds released-before copies, a requester's private page for requests sent from the town website, and optional local-AI help to find repeat requests (off until an administrator turns it on). Townlight Safety 0.1.1 is included as an unpublished `inspections-preview` candidate: it stores approved public information, training records, and aggregate statistics, excludes criminal-justice information, and is not police records. The city website gets fixes for Parks, 311, email preferences, meeting captions, and public records requests. Security fixes stop the Resident/Public walk-up screen from showing other people's records requests and clear staff data when switching to Resident/Public. Townlight Core is 1.3.0.dev4, Townlight Records 1.8.3, Townlight Meetings 1.0.9, and Townlight Code 1.0.11. No module version changed from 1.13.0.2.
 
-For an existing city, make and verify a backup, close Townlight, run the signed Windows 1.13.0.2 MSI, then reopen Townlight under the same Windows account and existing profile. Townlight for Windows 1.13.0.2 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1, 1.12.0.1 and 1.13.0.1 passed, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
+This module is released as part of the Townlight Windows suite. For the current release, see [Townlight Windows 1.13.0.3](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3).
 
-The 1.13.0.2 installer ships Station 0.4.4. See the [current manual](USER-MANUAL.md).
+For an existing city, make and verify a backup, close Townlight, run the signed Windows 1.13.0.3 MSI, then reopen Townlight under the same Windows account and existing profile. Townlight for Windows 1.13.0.3 was tested on the exact signed installer: a fresh installation and an upgrade from 1.13.0.2 passed in strict mode, and uninstall kept every city data file unchanged. These tests use synthetic data and a test portal, not real city data.
 
-Station 0.4.4 ships in Townlight for Windows 1.13.0.2. The ten-second input test allows time for the camera and microphone to start before timing the clip. From a saved meeting in Townlight, open Station with that meeting selected. An operator chooses the input and starts recording. Use the meeting title to find the recording, then choose a Records request to attach a verified copy privately for review.
+The 1.13.0.3 installer ships Station 0.4.4. See the [current manual](USER-MANUAL.md).
+
+Station 0.4.4 ships in Townlight for Windows 1.13.0.3. The ten-second input test allows time for the camera and microphone to start before timing the clip. From a saved meeting in Townlight, open Station with that meeting selected. An operator chooses the input and starts recording. Use the meeting title to find the recording, then choose a Records request to attach a verified copy privately for review.
 
 ## Earlier releases
 
