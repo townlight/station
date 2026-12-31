@@ -1,0 +1,36 @@
+# Townlight Station
+
+> Local meeting-recording and proceedings-handoff service bundled in Townlight for Windows.
+
+Version: 0.4.4
+Standard: ForkCommons Agent-Ready Standard v1.0
+- Public agent read access (ai-input): on
+- AI model training crawlers (ai-train): off
+
+## Public Read-Only & Discovery
+- OpenAPI (public routes only): `/api/v1/public/openapi.json`
+- Crawler policy: `/robots.txt`
+- `/health`
+- `/v1/public/playback/{identity}`
+- `/v1/public/playback/{identity}/captions`
+- `/v1/public/playback/{identity}/program`
+
+## Delegated Agent Access (Operator-Controlled, Default Off)
+- MCP JSON-RPC endpoint: `POST /api/v1/agent/mcp` (requires scoped `Authorization: Bearer tl_agent_...` token and operator opt-in; operator controls are API-only on unreleased `main`, dedicated UI/CLI pending).
+- Operator controls (human operator session only; API-only on unreleased `main`, dedicated UI/CLI pending; requires the `X-Townlight-Station-Staff-Key` staff key (`TOWNLIGHT_STATION_STAFF_API_KEY`) with `X-Townlight-Station-Role: staff`): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
+
+## Human-Only Gates
+- Recording capture, scheduling, playout, publication, and policy changes require an authenticated human operator session and are blocked for agent Bearer tokens.
+- Station staff routes (`/v1/identity`, `/v1/recordings`, `/v1/recordings/{identity}`, `/v1/recordings/{identity}/content`, `/v1/recordings/{identity}/retry`, `/v1/recordings/{identity}/stop`, `/v1/recordings/{identity}/youtube`, `/v1/live-sources`, `/v1/civiccast-feeds`, `/v1/youtube-uploads`, `/v1/youtube-uploads/{identity}/retry`, `/v1/schedules`, `/v1/schedules/{identity}/cancel`, `/v1/playouts`, `/v1/playouts/{identity}`, `/v1/playouts/{identity}/approve`, `/v1/playouts/{identity}/publish`, `/v1/on-air`, `/v1/on-air/live`, `/v1/on-air/return-to-schedule`, `/v1/operator-ticket`) require the current Townlight staff session (`X-Townlight-Session`) or a same-origin operator session; agent Bearer tokens are blocked.
+- Operator screen routes (`/`, `/operator.js`, `/operator.css`, `/operator/session`, `/operator/logout`, `/operator/renew`, `/operator/devices`, `/operator/input-test`, `/operator/input-test/content`, `/operator/storage`, `/operator/catalog`, `/operator/meeting/{identity}`, `/operator/meeting/{identity}/imported-recordings`, `/operator/handoff`) are blocked for agent Bearer tokens.
+- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens; the filtered public schema is `/api/v1/public/openapi.json`.
+
+## Operator Control Surface Status
+- Agent Access policy, token, and audit controls are API-only on unreleased `main`; a dedicated Agent Access UI panel or CLI is pending. They require the `X-Townlight-Station-Staff-Key` staff key (`TOWNLIGHT_STATION_STAFF_API_KEY`) with `X-Townlight-Station-Role: staff`.
+- Turning public agent access off also returns 403 `public_agents_disabled` on the shared public playback routes (`/v1/public/playback/{identity}`, `/v1/public/playback/{identity}/captions`, and `/v1/public/playback/{identity}/program`) for human visitors until it is turned back on; `/health` and `/robots.txt` remain available, and the staff `/v1/*` recording, scheduling, playout, and operator routes keep working.
+- Public rate limiting uses one shared per-client bucket across discovery (`/llms.txt`, `/api/v1/public/openapi.json`) and the public playback routes.
+
+## References
+- Repository: https://github.com/townlight/station
+- Documentation: https://github.com/townlight/station/blob/main/USER-MANUAL.md
+- Agent API guide: https://github.com/townlight/station/blob/main/docs/AGENT-API.md

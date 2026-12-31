@@ -271,4 +271,6 @@ def create_app(settings=None):
 
     from .operator import install_operator
     install_operator(app, settings, suite)
+    from .agent_ready import mount_station_agent_ready
+    mount_station_agent_ready(app)
     return app

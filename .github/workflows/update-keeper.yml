@@ -30,6 +30,6 @@ jobs:
       statuses: write
     uses: townlight/.github/.github/workflows/update-keeper.yml@main
     with:
-      required: 'operator-ui, analyze, windows-contracts'
+      required: 'operator-ui, analyze, windows-contracts, agent-manifest'
       dispatch: 'operator-ui.yml, codeql.yml, windows-contracts.yml'
       dry_run: ${{ inputs.dry_run || false }}

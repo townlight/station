@@ -229,3 +229,7 @@ contract and the approval-before-publication ordering without a database. See
 target, live ASR/live-caption profile, HLS/VOD packaging, long-duration continuous
 broadcasting, operator-screen controls for schedule/playout (API and worker only
 in this increment), installed service/SCM behavior and any city data.
+
+## Agent-Ready Standard v1.0 (unreleased main)
+
+Unreleased `main` mounts the ForkCommons Agent-Ready Standard v1.0 surface on the Station FastAPI app: `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, `POST /api/v1/agent/mcp` (`station_health`), and the persisted agent audit log. Public read-only routes are `/health` and `/v1/public/playback/{identity}` (plus `/captions` and `/program`); the operator console (`/`, `/operator.js`, `/operator.css`), `/operator/*`, every `/v1/*` staff route, operator controls, and `/openapi.json`/`/docs`/`/redoc` are human-only gates blocked for agent Bearer tokens. Operator controls require `X-Townlight-Station-Staff-Key` (`TOWNLIGHT_STATION_STAFF_API_KEY`) with `X-Townlight-Station-Role: staff`. The Agent Access sidecar is `townlight-station.json`. The packaged 0.4.4 MSI ships Townlight Core 1.3.0.dev4 and only `/health` (Level 1); unreleased `main` pins `townlight-core==1.3.0.dev6` (Level 3). See [docs/AGENT-API.md](../docs/AGENT-API.md) and [docs/llms.txt](../docs/llms.txt).

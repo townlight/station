@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - License note: versions already released keep the license they shipped with (AGPL-3.0-only); new versions are Apache-2.0 for code and CC BY 4.0 for documents.
 
 ### Changed
+- Bumped the Townlight Core pin to `townlight-core==1.3.0.dev6` and raised the FastAPI lower bound to `>=0.135,<1` for the Agent-Ready middleware.
+- Updated README, user manual, landing page, and Agent API guide for the Agent-Ready Standard v1.0 surface and `townlight.org` links.
+- Pinned GitHub Actions to commit SHAs in the Windows contracts, operator UI, and CodeQL workflows and added an `agent-manifest` CI job.
 
 - Recorder storage made before the Apache-2.0 relicense is adopted on upgrade instead of refused.
 
@@ -21,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   superseded without changing the candidate-specific records.
 
 ### Added
+- Added the ForkCommons Agent-Ready Standard v1.0 surface for unreleased `main`: `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, `POST /api/v1/agent/mcp` (`station_health`), and the persisted agent audit log. The operator console, recording, scheduling, playout, publication, and API docs routes are human-only gates blocked for agent Bearer tokens. `install-manifest.json` records Level 1 for the packaged 0.4.4 MSI and Level 3 for unreleased `main`.
 
 - Commissioning now uses the canonical 11-screen operator workflow over the server's 22 ordered
   authority checks. Every current check is assigned exactly once; missing, unknown, or duplicated

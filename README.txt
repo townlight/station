@@ -1,8 +1,10 @@
+Townlight Station, in the Townlight for Windows public beta, captures public meetings for town staff and preserves the recording as evidence. A Fork Commons project.
+
 Windows 1.13.0.3 current release
 
 Townlight for Windows 1.13.0.3 is the current signed public beta. See the release notes and acceptance record.
 
-Townlight for Windows 1.13.0.3 is a feature update. It adds the Request pile and draft answers to Townlight Records on Windows: a clerk can bring in public records requests from email files, lists, or a read-only mailbox, count due dates under the Colorado and Massachusetts records laws, and draft, approve, and send answers one request at a time. It adds released-before copies, a requester's private page for requests sent from the town website, and optional local-AI help to find repeat requests (off until an administrator turns it on). Townlight Safety 0.1.1 is included as an unpublished inspections-preview candidate: it stores approved public information, training records, and aggregate statistics, excludes criminal-justice information, and is not police records. The city website gets fixes for Parks, 311, email preferences, meeting captions, and public records requests. Security fixes stop the Resident/Public walk-up screen from showing other people's records requests and clear staff data when switching to Resident/Public. Townlight Core is 1.3.0.dev4, Townlight Records 1.8.3, Townlight Meetings 1.0.9, and Townlight Code 1.0.11. No module version changed from 1.13.0.2.
+Townlight for Windows 1.13.0.3 is a feature update. It adds the Request pile and draft answers to Townlight Records on Windows: a clerk can bring in public records requests from email files, lists, or a read-only mailbox, count due dates under the Colorado and Massachusetts records laws, and draft, approve, and send answers one request at a time. It adds released-before copies, a requester’s private page for requests sent from the town website, and optional local-AI help to find repeat requests (off until an administrator turns it on). Townlight Safety 0.1.1 is included as an unpublished inspections-preview candidate: it stores approved public information, training records, and aggregate statistics, excludes criminal-justice information, and is not police records. The city website gets fixes for Parks, 311, email preferences, meeting captions, and public records requests. Security fixes stop the Resident/Public walk-up screen from showing other people’s records requests and clear staff data when switching to Resident/Public. Townlight Core is 1.3.0.dev4, Townlight Records 1.8.3, Townlight Meetings 1.0.9, and Townlight Code 1.0.11. No module version changed from 1.13.0.2.
 
 Station needs a fast PC: it records 1080p at 30 frames per second on the processor only (no graphics-card encoder). Make a test recording of a few minutes before relying on it.
 
@@ -36,6 +38,7 @@ Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 sup
   - Configuration and administration
   - API and integration examples
   - MCP and automation boundary
+  - Agent-Ready Standard v1.0 (unreleased main)
   - Security and permissions
   - Backup recovery and maintenance
   - Troubleshooting
@@ -67,9 +70,9 @@ Staff should begin with First run and Daily workflow. Administrators should also
 
 Beta identity
 
-  ---------------------------------------------------------------------------------------------------------------------
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   Identity                            Value
-  ----------------------------------- ---------------------------------------------------------------------------------
+  ----------------------------------- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   Documentation                       Townlight Beta 1
 
   Installer                           1.13.0.3
@@ -85,7 +88,7 @@ Beta identity
   Published hashes/signature          SHA-256 checksums and Windows acceptance summary
 
   Owned software license              Apache-2.0 (code) · CC BY 4.0 (documents)
-  ---------------------------------------------------------------------------------------------------------------------
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Townlight first run can provision the bundled Station service. Existing installations can use Settings → Modules → Townlight Station → Set up meeting recording.
 
@@ -93,7 +96,7 @@ First run
 
 Fresh installation
 
-For a new city, install the signed Townlight Windows 1.13.0.3 MSI and complete first-run under the intended named Windows account with an empty database and a new profile. Current release acceptance: the acceptance and limits record.
+For a new city, install the signed Townlight Windows 1.13.0.3 MSI and complete first-run under the intended named Windows account with an empty database and a new profile. Current release acceptance: Acceptance and limits.
 
 1.  Download the signed MSI, matching source companion and checksums from the public Windows release.
 2.  Verify the MSI hash and Authenticode publisher before installation. See the Windows acceptance summary for the tested setup.
@@ -330,7 +333,7 @@ Read the Station API reference for every documented operation, request field, co
 
 MCP and automation boundary
 
-No direct product MCP server is exposed by the accepted Townlight desktop or Station boundary. Do not configure an invented townlight mcp command or assume an AI client has staff permissions. The integration surfaces for this beta are native IPC, the documented HTTP APIs, source bundle imports, exact exports and the existing Station CLI.
+Windows 1.13.0.3 and the packaged Station 0.4.4 expose no direct product MCP server. Do not configure an invented townlight mcp command or assume an AI client has staff permissions. The integration surfaces for the packaged beta are native IPC, the documented HTTP APIs, source bundle imports, exact exports and the existing Station CLI. Unreleased main adds an operator-controlled, default-off POST /api/v1/agent/mcp endpoint for scoped delegated agents (see Agent-Ready Standard v1.0 above); it does not grant staff permissions and is blocked on every staff and operator route.
 
 The bundled transcription code includes a optional transcription adapter as a separate source capability. It offers job-based transcribe_media, get_transcript, list_jobs, get_job_status and export_transcript, and additional tools declared in that adapter. It uses stdio first and optional Streamable HTTP, with the MCP SDK as an optional extra. It is not automatically launched, authenticated as Townlight staff or accepted as a Townlight product MCP deployment. This documentation does not add such a service.
 
@@ -339,6 +342,34 @@ For a transcription client already provisioned separately, an illustrative tool 
     {"name":"get_job_status","arguments":{"job_id":"synthetic-existing-job-id"}}
 
 Use a job ID returned by that transcription service. This example does not create a Townlight record or bypass its review/Records handoff. The exact optional adapter tool signatures are supplied in the MCP source reference. This optional transcription adapter does not turn Station meeting capture into live speech recognition.
+
+Agent-Ready Standard v1.0 (unreleased main)
+
+Non-Technical Overview
+
+Unreleased main adds a published discovery surface for automated assistants and search crawlers: /robots.txt, /llms.txt, and /api/v1/public/openapi.json. Public agent access is on by default and can be turned off by an operator; AI training crawlers and delegated operator agents are off by default. The operator console, recording, scheduling, playout, publication, and API-docs routes stay human-only. Operator controls are currently API-only on unreleased main; a dedicated Agent Access panel is pending.
+
+Technical
+
+- Policy environment variables: TOWNLIGHT_STATION_PUBLIC_AGENTS_ENABLED (default true), TOWNLIGHT_STATION_AI_TRAINING_ALLOWED (default false), TOWNLIGHT_STATION_DELEGATED_AGENTS_ENABLED (default false), TOWNLIGHT_STATION_AGENT_RATE_LIMIT_PER_MINUTE (default 60), and TOWNLIGHT_STATION_AGENT_ACCESS_PATH (sidecar townlight-station.json).
+- Public routes: /health and the read-only playback routes /v1/public/playback/{identity}, /v1/public/playback/{identity}/captions, and /v1/public/playback/{identity}/program; discovery and public routes share one per-client rate limit, and /health and /robots.txt are exempt.
+- Operator controls: /api/v1/agent/policy, /api/v1/agent/tokens, /api/v1/agent/audit require the X-Townlight-Station-Staff-Key staff key (TOWNLIGHT_STATION_STAFF_API_KEY) with X-Townlight-Station-Role: staff.
+- Delegated agents: when enabled, scoped tl_agent_... Bearer tokens call POST /api/v1/agent/mcp (JSON-RPC 2.0) with the station_health tool.
+- Human-only gates: agent Bearer tokens are blocked on the operator console (/, /operator.js, /operator.css), operator screen routes (/operator/*), station staff routes (/v1/* recording, scheduling, playout, on-air, and operator-ticket routes), operator controls, and API docs (/openapi.json, /docs, /redoc). The filtered public schema is /api/v1/public/openapi.json.
+- Full reference: docs/AGENT-API.md and docs/llms.txt.
+
+Architecture
+
+    flowchart LR
+      Client["Human visitor or agent client"] --> Discovery["Discovery: /robots.txt, /llms.txt, /api/v1/public/openapi.json"]
+      Client --> Public["Public playback: /health, /v1/public/playback/{identity}, captions, program"]
+      Client --> AgentAPI["Operator controls + MCP: /api/v1/agent/*"]
+      Discovery --> Policy["AgentAccessStore sidecar policy + rate limit"]
+      Public --> Policy
+      AgentAPI --> StaffKey["Staff key: TOWNLIGHT_STATION_STAFF_API_KEY"]
+      Public --> Station["Townlight Station API"]
+      Station --> Core["Townlight Core 1.3.0.dev6"]
+      Station --> DB["Dedicated Station PostgreSQL database and media files"]
 
 Security and permissions
 
@@ -408,7 +439,7 @@ Software license and rights
 
 Current Townlight-owned distributions identified in this release use Apache-2.0 for code and CC BY 4.0 for documents. The full license is supplied with this documentation and with the source companion. The license governs rights to run, copy, modify and convey the covered software; these operational terms do not add restrictions to those rights. Historical grants and dependency licenses retain their own terms. CivicCast remains a separate product and is not relicensed by this documentation work.
 
-When conveying covered software, retain applicable notices and provide the corresponding source and installation/build information required by the license. For a modified version you redistribute, include a copy of the License and retain the required notices, as section 4 of the Apache License, Version 2.0 describes. The companion archive identifies the source for this release; a link to a different public branch is not a substitute for the matching source. Read the supplied license for the complete conditions. See the GNU license reference and GNU licensing FAQ.
+When conveying covered software, retain applicable notices and provide the corresponding source and installation/build information required by the license. For a modified version you redistribute, include a copy of the License and retain the required notices, as section 4 of the Apache License, Version 2.0 describes. The companion archive identifies the source for this release; a link to a different public branch is not a substitute for the matching source. Read the supplied license for the complete conditions. See the Apache License 2.0 and the CC BY 4.0 text.
 
 Data ownership and access
 
@@ -440,9 +471,9 @@ When an organization ends testing, it controls retention/export and removes acce
 
 Glossary
 
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   Term                                Meaning
-  ----------------------------------- ---------------------------------------------------------------------------------------------------------------------
+  ----------------------------------- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   Approval                            An explicit authorized decision on the saved text/artifact. It is separate from saving or attachment.
 
   Canonical record                    The owning product’s retained identity and saved version, rather than an editable copied label.
@@ -459,7 +490,7 @@ Glossary
 
   IPC                                 The native desktop command boundary between its browser interface and Rust host.
 
-  MCP                                 Model Context Protocol; no direct Townlight product server is enabled by this beta.
+  MCP                                 Model Context Protocol; the packaged beta enables no direct Townlight product server, while unreleased main adds an operator-controlled, default-off /api/v1/agent/mcp endpoint.
 
   Original                            Retained source bytes. A reviewed derivative does not replace them.
 
@@ -470,11 +501,12 @@ Glossary
   Snapshot                            A fixed audience-specific copy tied to a source/reviewed revision.
 
   Station                             Townlight’s separate media boundary using a pinned CivicCast-derived engine; standalone CivicCast remains separate.
-  ---------------------------------------------------------------------------------------------------------------------------------------------------------
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Alphabetical subject index
 
 - Accounts and authentication — Security and permissions.
+- Agent-Ready Standard v1.0 — Agent-Ready Standard v1.0 (unreleased main).
 - License and source — Terms of service and license.
 - API contracts — API and integration examples.
 - Architecture — Architecture.
@@ -505,7 +537,7 @@ Operating subject links
 
 Source and document control
 
-This manual covers Station 0.4.4 bundled in current Windows 1.13.0.3. See the acceptance and limits record for the exact current tests. Older hardware evidence is distinct from current signed synthetic tests.
+This manual covers Station 0.4.4 bundled in current Windows 1.13.0.3. See Acceptance and limits for the exact current tests. Older hardware evidence is distinct from current signed synthetic tests.
 
 Workflow subject index
 
