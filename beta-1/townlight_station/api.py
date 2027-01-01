@@ -2,19 +2,19 @@
 import hashlib
 import json
 from contextlib import asynccontextmanager
-from uuid import UUID, uuid4
 from datetime import datetime, timezone
-from .live import sources
+from uuid import UUID, uuid4
 
+import httpx
+import sqlalchemy as sa
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
-import httpx
 from pydantic import BaseModel, ConfigDict, Field
-import sqlalchemy as sa
 
-from .boundary import IDENTITY, Settings, private_path, sha256
 from . import VERSION
+from .boundary import IDENTITY, Settings, private_path, sha256
 from .imported_recording import read_provenance
+from .live import sources
 from .store import Store, recordings
 
 
@@ -79,7 +79,10 @@ def create_app(settings=None):
 
     @app.get('/health')
     def health():
-        store.ready()
+        try:
+            store.ready()
+        except Exception:
+            raise HTTPException(503, 'Recorder database is not ready') from None
         if (settings.data/'settings.json').exists():
             import time
             try:

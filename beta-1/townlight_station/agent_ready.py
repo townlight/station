@@ -15,6 +15,7 @@ from fastapi.routing import APIRoute, request_response
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, PlainTextResponse, Response
 from townlight_core.agent_ready import (
+    MAX_RATE_LIMIT_PER_MINUTE,
     AgentAccessStore,
     HumanOnlyAccessError,
     SlidingWindowRateLimiter,
@@ -99,8 +100,8 @@ _LLMS_STATUS_SECTION = (
     "playout, and operator routes keep working.\n"
     "- Public rate limiting uses one per-client bucket for discovery (`/llms.txt`, "
     "`/api/v1/public/openapi.json`) at the configured limit and a separate per-client bucket "
-    "for the public playback routes at 10 times that limit (default 600 per minute) so video "
-    "range requests are not blocked by discovery traffic.\n"
+    "for the public playback routes at 10 times that limit, capped at 600 per minute (the maximum "
+    "supported rate limit), so video range requests are not blocked by discovery traffic.\n"
 )
 
 _require_staff_key = staff_key_gate(
@@ -338,7 +339,10 @@ def mount_station_agent_ready(app: FastAPI) -> AgentAccessStore:
         limiter = playback_limiter if is_playback else public_limiter
         limit_per_minute = policy.rate_limit_per_minute
         if is_playback:
-            limit_per_minute *= _PLAYBACK_RATE_LIMIT_MULTIPLIER
+            limit_per_minute = min(
+                MAX_RATE_LIMIT_PER_MINUTE,
+                limit_per_minute * _PLAYBACK_RATE_LIMIT_MULTIPLIER,
+            )
         allowed, retry_after = limiter.check(
             client_key,
             limit_per_minute=limit_per_minute,

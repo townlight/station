@@ -29,7 +29,7 @@ Standard: ForkCommons Agent-Ready Standard v1.0
 ## Operator Control Surface Status
 - Agent Access policy, token, and audit controls are API-only on unreleased `main`; a dedicated Agent Access UI panel or CLI is pending. They require the `X-Townlight-Station-Staff-Key` staff key (`TOWNLIGHT_STATION_STAFF_API_KEY`) with `X-Townlight-Station-Role: staff`.
 - Turning public agent access off also returns 403 `public_agents_disabled` on the shared public playback routes (`/v1/public/playback/{identity}`, `/v1/public/playback/{identity}/captions`, and `/v1/public/playback/{identity}/program`) for human visitors until it is turned back on; `/health` and `/robots.txt` remain available, and the staff `/v1/*` recording, scheduling, playout, and operator routes keep working.
-- Public rate limiting uses one per-client bucket for discovery (`/llms.txt`, `/api/v1/public/openapi.json`) at the configured limit and a separate per-client bucket for the public playback routes at 10 times that limit (default 600 per minute) so video range requests are not blocked by discovery traffic.
+- Public rate limiting uses one per-client bucket for discovery (`/llms.txt`, `/api/v1/public/openapi.json`) at the configured limit and a separate per-client bucket for the public playback routes at 10 times that limit, capped at 600 per minute (the maximum supported rate limit), so video range requests are not blocked by discovery traffic.
 
 ## References
 - Repository: https://github.com/townlight/station

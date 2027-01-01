@@ -477,6 +477,10 @@ def test_public_agents_off_switch_and_staff_routes_still_work() -> None:
         assert response.headers["cache-control"] == "no-store"
         assert response.headers["x-content-type-options"] == "nosniff"
         assert response.headers["referrer-policy"] == "no-referrer"
+        assert response.headers["content-security-policy"] == (
+            "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        )
 
     assert public_client.get("/health").status_code == 200
     assert public_client.get("/robots.txt").status_code == 200
@@ -507,6 +511,10 @@ def test_public_rate_limit_and_health_exemption() -> None:
     assert limited.headers["cache-control"] == "no-store"
     assert limited.headers["x-content-type-options"] == "nosniff"
     assert limited.headers["referrer-policy"] == "no-referrer"
+    assert limited.headers["content-security-policy"] == (
+        "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    )
     assert client.get("/health").status_code == 200
     assert client.get("/robots.txt").status_code == 200
 
@@ -537,6 +545,32 @@ def test_public_rate_limit_and_health_exemption() -> None:
     other_limited = other.get("/v1/public/playback/abc")
     assert other_limited.status_code == 429
     assert other_limited.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_playback_rate_limit_is_capped_at_600_when_configured_limit_is_above_60() -> None:
+    operator_client = _operator_client()
+    policy = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"rate_limit_per_minute": 61},
+    )
+    assert policy.status_code == 200
+
+    client = _client("198.51.100.25")
+    for _ in range(600):
+        ok = client.get("/v1/public/playback/abc")
+        assert ok.status_code == 200
+    limited = client.get("/v1/public/playback/abc")
+    assert limited.status_code == 429
+    assert limited.json()["error"]["code"] == "public_rate_limited"
+
+    # Discovery keeps its own bucket at the configured limit (61), not the playback cap.
+    for _ in range(61):
+        ok = client.get("/llms.txt")
+        assert ok.status_code == 200
+    discovery_limited = client.get("/llms.txt")
+    assert discovery_limited.status_code == 429
+    assert discovery_limited.json()["error"]["code"] == "public_rate_limited"
 
 
 def test_delegated_mcp_lifecycle_audit_and_revocation() -> None:
@@ -714,6 +748,10 @@ def test_human_only_gate_blocks_agent_tokens_on_staff_routes_and_controls() -> N
         assert response.headers["cache-control"] == "no-store"
         assert response.headers["x-content-type-options"] == "nosniff"
         assert response.headers["referrer-policy"] == "no-referrer"
+        assert response.headers["content-security-policy"] == (
+            "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+            "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        )
 
     # Discovery and public playback routes remain reachable with an agent Bearer token.
     for path in (
@@ -1098,11 +1136,15 @@ def test_create_app_mounts_agent_ready_and_serves_real_health_and_media_types(
             return None
 
     class _FakeStore:
+        fail_ready = False
+
         def __init__(self, database_url: str) -> None:
             self.database_url = database_url
             self.engine = _FakeEngine()
 
         def ready(self) -> None:
+            if type(self).fail_ready:
+                raise RuntimeError("database down")
             return None
 
     monkeypatch.setattr(api, "Store", _FakeStore)
@@ -1147,6 +1189,22 @@ def test_create_app_mounts_agent_ready_and_serves_real_health_and_media_types(
     not_ready = client.get("/health")
     assert not_ready.status_code == 503
     assert "Recorder background supervisor is not ready" in not_ready.text
+    assert not_ready.headers["cache-control"] == "no-store"
+    assert not_ready.headers["content-security-policy"] == (
+        "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    )
+    (tmp_path / "settings.json").unlink()
+    _FakeStore.fail_ready = True
+    db_down = client.get("/health")
+    assert db_down.status_code == 503
+    assert "Recorder database is not ready" in db_down.text
+    assert db_down.headers["cache-control"] == "no-store"
+    assert db_down.headers["content-security-policy"] == (
+        "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    )
+    _FakeStore.fail_ready = False
 
     public_openapi = client.get("/api/v1/public/openapi.json")
     assert public_openapi.status_code == 200
