@@ -221,24 +221,31 @@ def _build_app() -> FastAPI:
     return app
 
 
-APP = _build_app()
+APP: Any = None
 
 
 @pytest.fixture(autouse=True)
-def _configured_operator_auth(monkeypatch: pytest.MonkeyPatch) -> Any:
+def _app(_isolated_agent_ready_env: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
+    global APP
     monkeypatch.setenv("TOWNLIGHT_STATION_STAFF_API_KEY", "test-only-key")
-    yield
+    APP = _build_app()
+    try:
+        yield APP
+    finally:
+        APP = None
 
 
 @pytest.fixture(autouse=True)
-def _reset_agent_policy() -> Any:
-    store = APP.state.agent_access_store
+def _reset_agent_policy(_app: FastAPI) -> Any:
+    store = _app.state.agent_access_store
     store.update_policy(
         public_agents_enabled=True,
         ai_training_allowed=False,
         delegated_agents_enabled=False,
         rate_limit_per_minute=60,
     )
+    _app.state.public_rate_limiter.reset()
+    _app.state.playback_rate_limiter.reset()
     yield
     store.update_policy(
         public_agents_enabled=True,
@@ -249,10 +256,12 @@ def _reset_agent_policy() -> Any:
 
 
 def _client(ip: str = "198.51.100.20") -> TestClient:
+    assert APP is not None
     return TestClient(APP, client=(ip, 50000))
 
 
 def _operator_client() -> TestClient:
+    assert APP is not None
     return TestClient(APP, client=("127.0.0.1", 50000))
 
 
@@ -327,8 +336,17 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "## Operator Control Surface Status" in llms.text
     assert "Turning public agent access off also returns 403" in llms.text
     assert "Station staff routes" in llms.text
-    assert "Operator screen routes" in llms.text
-    assert "API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens" in llms.text
+    assert (
+        "Operator screen static assets (`/`, `/operator.js`, `/operator.css`) are served to "
+        "browsers without a login and are blocked for agent Bearer tokens." in llms.text
+    )
+    assert "Operator screen API routes" in llms.text
+    assert "separate per-client bucket" in llms.text
+    assert (
+        "API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) "
+        "are blocked for agent Bearer tokens; they remain reachable without a token on the "
+        "loopback service" in llms.text
+    )
     assert "TOWNLIGHT_STATION_STAFF_API_KEY" in llms.text
     assert "X-Townlight-Station-Staff-Key" in llms.text
     assert "- Agent API guide: https://github.com/townlight/station/blob/main/docs/AGENT-API.md" in llms.text
@@ -418,6 +436,9 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "1.3.0.dev4" in platform["signature_note"]
     assert any("X-Townlight-Station-Staff-Key" in gate for gate in manifest["human_only_gates"])
     assert any("/v1/recordings" in gate for gate in manifest["human_only_gates"])
+    assert any("Operator screen static assets" in gate for gate in manifest["human_only_gates"])
+    assert any("Operator screen API routes" in gate for gate in manifest["human_only_gates"])
+    assert any("remain reachable without a token" in gate for gate in manifest["human_only_gates"])
     assert any("/openapi.json" in gate for gate in manifest["human_only_gates"])
 
 
@@ -453,6 +474,9 @@ def test_public_agents_off_switch_and_staff_routes_still_work() -> None:
         response = public_client.get(path)
         assert response.status_code == 403, path
         assert response.json()["error"]["code"] == "public_agents_disabled"
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["referrer-policy"] == "no-referrer"
 
     assert public_client.get("/health").status_code == 200
     assert public_client.get("/robots.txt").status_code == 200
@@ -473,19 +497,21 @@ def test_public_rate_limit_and_health_exemption() -> None:
     assert policy.status_code == 200
 
     client = _client("198.51.100.23")
-    first = client.get("/v1/public/playback/abc")
-    assert first.status_code == 200
-    second = client.get("/v1/public/playback/abc")
-    assert second.status_code == 429
-    assert int(second.headers["retry-after"]) >= 1
-    assert second.json()["error"]["code"] == "public_rate_limited"
+    for _ in range(10):
+        ok = client.get("/v1/public/playback/abc")
+        assert ok.status_code == 200
+    limited = client.get("/v1/public/playback/abc")
+    assert limited.status_code == 429
+    assert int(limited.headers["retry-after"]) >= 1
+    assert limited.json()["error"]["code"] == "public_rate_limited"
+    assert limited.headers["cache-control"] == "no-store"
+    assert limited.headers["x-content-type-options"] == "nosniff"
+    assert limited.headers["referrer-policy"] == "no-referrer"
     assert client.get("/health").status_code == 200
     assert client.get("/robots.txt").status_code == 200
 
-    # Discovery and public playback routes share one bucket.
+    # Public playback routes share the separate playback bucket (10x the configured limit).
     for path in (
-        "/llms.txt",
-        "/api/v1/public/openapi.json",
         "/v1/public/playback/abc/captions",
         "/v1/public/playback/abc/program",
     ):
@@ -494,12 +520,20 @@ def test_public_rate_limit_and_health_exemption() -> None:
         assert int(limited.headers["retry-after"]) >= 1
         assert limited.json()["error"]["code"] == "public_rate_limited"
 
-    # Staff routes are not subject to the public bucket.
+    # Discovery uses its own per-client bucket at the configured limit.
+    first_discovery = client.get("/llms.txt")
+    assert first_discovery.status_code == 200
+    discovery_limited = client.get("/api/v1/public/openapi.json")
+    assert discovery_limited.status_code == 429
+    assert discovery_limited.json()["error"]["code"] == "public_rate_limited"
+
+    # Staff routes are not subject to the public buckets.
     assert client.get("/v1/recordings").status_code == 200
 
-    # A different client address gets its own bucket.
+    # A different client address gets its own buckets.
     other = _client("198.51.100.29")
-    assert other.get("/v1/public/playback/abc").status_code == 200
+    for _ in range(10):
+        assert other.get("/v1/public/playback/abc").status_code == 200
     other_limited = other.get("/v1/public/playback/abc")
     assert other_limited.status_code == 429
     assert other_limited.json()["error"]["code"] == "public_rate_limited"
@@ -677,6 +711,9 @@ def test_human_only_gate_blocks_agent_tokens_on_staff_routes_and_controls() -> N
         response = agent_client.request(method, path, headers=agent_headers, json=payload)
         assert response.status_code == 403, f"{method} {path} returned {response.status_code}"
         assert response.json()["detail"] == "This operation requires a human operator session."
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["referrer-policy"] == "no-referrer"
 
     # Discovery and public playback routes remain reachable with an agent Bearer token.
     for path in (
@@ -854,31 +891,38 @@ def test_trusted_proxy_isolates_resident_public_rate_limit_buckets() -> None:
     proxied = ProxyHeadersMiddleware(APP, trusted_hosts=["172.30.0.1"])
     gateway_client = TestClient(proxied, client=("172.30.0.1", 50000))
     resident_a = gateway_client.get(
-        "/v1/public/playback/abc",
+        "/llms.txt",
         headers={"X-Forwarded-For": "203.0.113.10"},
     )
     assert resident_a.status_code == 200
     resident_b = gateway_client.get(
-        "/v1/public/playback/abc",
+        "/llms.txt",
         headers={"X-Forwarded-For": "203.0.113.11"},
     )
     assert resident_b.status_code == 200
     resident_a_again = gateway_client.get(
-        "/v1/public/playback/abc",
+        "/llms.txt",
         headers={"X-Forwarded-For": "203.0.113.10"},
     )
     assert resident_a_again.status_code == 429
     assert resident_a_again.json()["error"]["code"] == "public_rate_limited"
 
+    # The separate playback bucket is not consumed by discovery traffic.
+    resident_a_playback = gateway_client.get(
+        "/v1/public/playback/abc",
+        headers={"X-Forwarded-For": "203.0.113.10"},
+    )
+    assert resident_a_playback.status_code == 200
+
     # An untrusted peer cannot rotate X-Forwarded-For to get fresh buckets.
     untrusted = TestClient(proxied, client=("198.51.100.40", 50000))
     first = untrusted.get(
-        "/v1/public/playback/abc",
+        "/llms.txt",
         headers={"X-Forwarded-For": "203.0.113.20"},
     )
     assert first.status_code == 200
     second = untrusted.get(
-        "/v1/public/playback/abc",
+        "/llms.txt",
         headers={"X-Forwarded-For": "203.0.113.21"},
     )
     assert second.status_code == 429
@@ -912,14 +956,15 @@ def test_trailing_newline_path_cannot_bypass_public_policy_or_rate_limit() -> No
     )
     assert enabled.status_code == 200
     APP.state.public_rate_limiter.reset()
+    APP.state.playback_rate_limiter.reset()
 
     limited_client = _client("198.51.100.42")
-    first = limited_client.get("/v1/public/playback/abc%0A")
-    assert first.status_code in {200, 404}, first.text
-    for _ in range(2):
-        limited = limited_client.get("/v1/public/playback/abc%0A")
-        assert limited.status_code == 429, limited.text
-        assert limited.json()["error"]["code"] == "public_rate_limited"
+    for _ in range(10):
+        allowed = limited_client.get("/v1/public/playback/abc%0A")
+        assert allowed.status_code in {200, 404}, allowed.text
+    limited = limited_client.get("/v1/public/playback/abc%0A")
+    assert limited.status_code == 429, limited.text
+    assert limited.json()["error"]["code"] == "public_rate_limited"
 
     other = _client("198.51.100.43")
     first_llms = other.get("/llms.txt%0A")
@@ -970,13 +1015,14 @@ def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() ->
     )
     assert enabled.status_code == 200
     APP.state.public_rate_limiter.reset()
+    APP.state.playback_rate_limiter.reset()
     limited = TestClient(APP, client=("198.51.100.32", 50000), root_path="/station/")
-    first = limited.get("/station//v1/public/playback/abc")
-    assert first.status_code == 200, first.text
-    for _ in range(2):
-        blocked = limited.get("/station//v1/public/playback/abc")
-        assert blocked.status_code == 429, blocked.text
-        assert blocked.json()["error"]["code"] == "public_rate_limited"
+    for _ in range(10):
+        allowed = limited.get("/station//v1/public/playback/abc")
+        assert allowed.status_code == 200, allowed.text
+    blocked = limited.get("/station//v1/public/playback/abc")
+    assert blocked.status_code == 429, blocked.text
+    assert blocked.json()["error"]["code"] == "public_rate_limited"
 
 
 def test_odd_root_path_values_enforce_public_policy_and_rate_limit() -> None:
@@ -1004,13 +1050,15 @@ def test_odd_root_path_values_enforce_public_policy_and_rate_limit() -> None:
     assert enabled.status_code == 200
     for index, root_path in enumerate(("station", "station/", "//station", "/a//b")):
         APP.state.public_rate_limiter.reset()
+        APP.state.playback_rate_limiter.reset()
         wrapped = _UvicornRootPath(APP, root_path)
         client = TestClient(wrapped, client=(f"198.51.100.{70 + index}", 50000))
-        first = client.get("/v1/public/playback/abc")
-        assert first.status_code == 200, (root_path, first.text)
-        second = client.get("/v1/public/playback/abc")
-        assert second.status_code == 429, (root_path, second.text)
-        assert second.json()["error"]["code"] == "public_rate_limited"
+        for _ in range(10):
+            allowed = client.get("/v1/public/playback/abc")
+            assert allowed.status_code == 200, (root_path, allowed.text)
+        blocked = client.get("/v1/public/playback/abc")
+        assert blocked.status_code == 429, (root_path, blocked.text)
+        assert blocked.json()["error"]["code"] == "public_rate_limited"
 
 
 def test_route_truth_public_routes_match_station_source() -> None:
@@ -1021,5 +1069,99 @@ def test_route_truth_public_routes_match_station_source() -> None:
             assert is_public_agent_read_path(route), route
         else:
             assert not is_public_agent_read_path(route), f"staff route exposed as public: {route}"
-    api_source = (PACKAGE_ROOT / "api.py").read_text(encoding="utf-8")
-    assert "mount_station_agent_ready(app)" in api_source
+
+
+def test_tests_use_isolated_agent_access_path_not_real_profile(tmp_path: Path) -> None:
+    store = APP.state.agent_access_store
+    resolved = store._path.resolve()
+    assert resolved.is_relative_to(tmp_path.resolve())
+    assert resolved == resolve_agent_access_path().resolve()
+    if os.name == "nt":
+        local_app_data = os.environ.get("LOCALAPPDATA") or str(
+            Path.home() / "AppData" / "Local"
+        )
+        real_profile = (
+            Path(local_app_data) / "CivicSuite" / "agent-access" / "townlight-station.json"
+        )
+        assert resolved != real_profile.resolve()
+
+
+def test_create_app_mounts_agent_ready_and_serves_real_health_and_media_types(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from types import SimpleNamespace
+
+    from townlight_station import api
+
+    class _FakeEngine:
+        def dispose(self) -> None:
+            return None
+
+    class _FakeStore:
+        def __init__(self, database_url: str) -> None:
+            self.database_url = database_url
+            self.engine = _FakeEngine()
+
+        def ready(self) -> None:
+            return None
+
+    monkeypatch.setattr(api, "Store", _FakeStore)
+    settings = SimpleNamespace(
+        data=tmp_path,
+        database_url="postgresql+psycopg2://station:secret@127.0.0.1:15435/townlight_station",
+        suite_url="http://127.0.0.1:8756",
+        initialize_storage=lambda: None,
+        verify_media=lambda: "0" * 40,
+    )
+    app = api.create_app(settings)
+    paths = {getattr(route, "path", None) for route in app.router.routes}
+    for expected in (
+        "/robots.txt",
+        "/llms.txt",
+        "/api/v1/public/openapi.json",
+        "/api/v1/agent/policy",
+        "/api/v1/agent/tokens",
+        "/api/v1/agent/audit",
+        "/api/v1/agent/mcp",
+        "/health",
+        "/v1/public/playback/{identity}",
+        "/v1/public/playback/{identity}/captions",
+        "/v1/public/playback/{identity}/program",
+    ):
+        assert expected in paths, expected
+    assert app.state.agent_access_store is not None
+    assert app.state.public_rate_limiter is not None
+    assert app.state.playback_rate_limiter is not None
+
+    client = TestClient(app, client=("198.51.100.90", 50000))
+    health = client.get("/health")
+    assert health.status_code == 200
+    payload = health.json()
+    assert set(payload) == {"product", "ready", "instance"}
+    assert payload["product"] == "townlight-station"
+    assert payload["ready"] is True
+    assert payload["instance"].startswith("Townlight Station ")
+    assert "version" not in payload
+
+    (tmp_path / "settings.json").write_text("{}", encoding="utf-8")
+    not_ready = client.get("/health")
+    assert not_ready.status_code == 503
+    assert "Recorder background supervisor is not ready" in not_ready.text
+
+    public_openapi = client.get("/api/v1/public/openapi.json")
+    assert public_openapi.status_code == 200
+    schema = public_openapi.json()
+    playback_content = schema["paths"]["/v1/public/playback/{identity}"]["get"]["responses"][
+        "200"
+    ]["content"]
+    assert set(playback_content) == {"video/mp4"}
+    captions_content = schema["paths"]["/v1/public/playback/{identity}/captions"]["get"][
+        "responses"
+    ]["200"]["content"]
+    assert set(captions_content) == {"text/vtt"}
+    program_content = schema["paths"]["/v1/public/playback/{identity}/program"]["get"][
+        "responses"
+    ]["200"]["content"]
+    assert set(program_content) == {"video/mp2t"}
+    health_content = schema["paths"]["/health"]["get"]["responses"]["200"]["content"]
+    assert set(health_content) == {"application/json"}

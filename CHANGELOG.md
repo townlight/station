@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Bumped the Townlight Core pin to `townlight-core==1.3.0.dev6` and raised the FastAPI lower bound to `>=0.135,<1` for the Agent-Ready middleware.
 - Updated README, user manual, landing page, and Agent API guide for the Agent-Ready Standard v1.0 surface and `townlight.org` links.
 - Pinned GitHub Actions to commit SHAs in the Windows contracts, operator UI, and CodeQL workflows and added an `agent-manifest` CI job.
+- Fixed the `agent-manifest` CI check name so the Dependabot update keeper matches it, and pinned the keeper workflow to townlight/.github commit `1297cd344f0b6e34d8f8e01229f60f936c9dd25b`.
+- Isolated Agent-Ready tests from the real Agent Access sidecar (the test app is built per test after `conftest.py` isolation, with a test that the real profile path is never used) and added a real `create_app` test that verifies the Agent-Ready mount, `/health` readiness behavior, and public OpenAPI response media types.
+- Split the public rate limit into a discovery bucket at the configured limit and a separate playback bucket at 10 times that limit (default 600 per minute) so video range requests are not blocked by discovery traffic; added `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and the operator Content-Security-Policy headers to Agent-Ready 403/429 replies and all responses.
+- Corrected docs and manifest wording for `/health` readiness and fields, playback response media types (`video/mp4`, `text/vtt`, `video/mp2t`), operator console static assets versus operator API routes, API docs reachability on loopback, the Windows-installed recorder `TOWNLIGHT_STATION_STAFF_API_KEY` environment variable, and the pinned Townlight Core source install step; fixed `beta-1/USER-MANUAL.md` links and replaced remaining `townlight.github.io` links with `townlight.org`.
+- Added root `ruff.toml` (excludes vendored `beta-1/media-source`, marks `townlight_station` first-party) and ordered imports in `operations.py`.
 
 - Recorder storage made before the Apache-2.0 relicense is adopted on upgrade instead of refused.
 

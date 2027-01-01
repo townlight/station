@@ -65,6 +65,16 @@ _STAFF_PREFIXES = (
     "/operator/",
 )
 _OPERATOR_STATIC_PATHS = ("/operator.js", "/operator.css")
+_PLAYBACK_RATE_LIMIT_MULTIPLIER = 10
+_SAFETY_HEADERS = {
+    "Cache-Control": "no-store",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    ),
+}
 _DENIED_PREFIXES = tuple(
     dict.fromkeys(
         [
@@ -87,8 +97,10 @@ _LLMS_STATUS_SECTION = (
     "`/v1/public/playback/{identity}/program`) for human visitors until it is turned back on; "
     "`/health` and `/robots.txt` remain available, and the staff `/v1/*` recording, scheduling, "
     "playout, and operator routes keep working.\n"
-    "- Public rate limiting uses one shared per-client bucket across discovery (`/llms.txt`, "
-    "`/api/v1/public/openapi.json`) and the public playback routes.\n"
+    "- Public rate limiting uses one per-client bucket for discovery (`/llms.txt`, "
+    "`/api/v1/public/openapi.json`) at the configured limit and a separate per-client bucket "
+    "for the public playback routes at 10 times that limit (default 600 per minute) so video "
+    "range requests are not blocked by discovery traffic.\n"
 )
 
 _require_staff_key = staff_key_gate(
@@ -222,8 +234,9 @@ def _make_llms_wrapper(original: Any) -> Any:
             "- Recording capture, scheduling, playout, publication, and policy changes require an authenticated human operator session and are blocked for agent Bearer tokens.",
             "- Recording capture, scheduling, playout, publication, and policy changes require an authenticated human operator session and are blocked for agent Bearer tokens.\n"
             "- Station staff routes (`/v1/identity`, `/v1/recordings`, `/v1/recordings/{identity}`, `/v1/recordings/{identity}/content`, `/v1/recordings/{identity}/retry`, `/v1/recordings/{identity}/stop`, `/v1/recordings/{identity}/youtube`, `/v1/live-sources`, `/v1/civiccast-feeds`, `/v1/youtube-uploads`, `/v1/youtube-uploads/{identity}/retry`, `/v1/schedules`, `/v1/schedules/{identity}/cancel`, `/v1/playouts`, `/v1/playouts/{identity}`, `/v1/playouts/{identity}/approve`, `/v1/playouts/{identity}/publish`, `/v1/on-air`, `/v1/on-air/live`, `/v1/on-air/return-to-schedule`, `/v1/operator-ticket`) require the current Townlight staff session (`X-Townlight-Session`) or a same-origin operator session; agent Bearer tokens are blocked.\n"
-            "- Operator screen routes (`/`, `/operator.js`, `/operator.css`, `/operator/session`, `/operator/logout`, `/operator/renew`, `/operator/devices`, `/operator/input-test`, `/operator/input-test/content`, `/operator/storage`, `/operator/catalog`, `/operator/meeting/{identity}`, `/operator/meeting/{identity}/imported-recordings`, `/operator/handoff`) are blocked for agent Bearer tokens.\n"
-            "- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens; the filtered public schema is `/api/v1/public/openapi.json`.",
+            "- Operator screen static assets (`/`, `/operator.js`, `/operator.css`) are served to browsers without a login and are blocked for agent Bearer tokens.\n"
+            "- Operator screen API routes (`/operator/session`, `/operator/logout`, `/operator/renew`, `/operator/devices`, `/operator/input-test`, `/operator/input-test/content`, `/operator/storage`, `/operator/catalog`, `/operator/meeting/{identity}`, `/operator/meeting/{identity}/imported-recordings`, `/operator/handoff`) require the current Townlight staff session or a same-origin operator session and are blocked for agent Bearer tokens.\n"
+            "- API docs (`/openapi.json`, `/docs`, `/redoc`, `/favicon.ico`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens; they remain reachable without a token on the loopback service (route schemas only, no data), and the filtered public schema is `/api/v1/public/openapi.json`.",
         )
         if "## Operator Control Surface Status" not in text:
             status_block = _LLMS_STATUS_SECTION.lstrip("\n")
@@ -273,6 +286,8 @@ def mount_station_agent_ready(app: FastAPI) -> AgentAccessStore:
     app.state.agent_access_store = store
     public_limiter = _PublicRateLimiter()
     app.state.public_rate_limiter = public_limiter
+    playback_limiter = _PublicRateLimiter()
+    app.state.playback_rate_limiter = playback_limiter
 
     @app.middleware("http")
     async def _human_only_gate(request: Request, call_next: Any) -> Any:
@@ -283,7 +298,11 @@ def mount_station_agent_ready(app: FastAPI) -> AgentAccessStore:
             try:
                 assert_human_only_route(request)
             except HumanOnlyAccessError as exc:
-                return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+                return JSONResponse(
+                    status_code=exc.status_code,
+                    content={"detail": exc.detail},
+                    headers=_SAFETY_HEADERS,
+                )
         return await call_next(request)
 
     @app.middleware("http")
@@ -312,11 +331,17 @@ def mount_station_agent_ready(app: FastAPI) -> AgentAccessStore:
                         "message": "Public agent access is disabled by the operator.",
                     }
                 },
+                headers=_SAFETY_HEADERS,
             )
         client_key = request.client.host if request.client and request.client.host else "unknown"
-        allowed, retry_after = public_limiter.check(
+        is_playback = app_path.startswith(_PUBLIC_PREFIXES)
+        limiter = playback_limiter if is_playback else public_limiter
+        limit_per_minute = policy.rate_limit_per_minute
+        if is_playback:
+            limit_per_minute *= _PLAYBACK_RATE_LIMIT_MULTIPLIER
+        allowed, retry_after = limiter.check(
             client_key,
-            limit_per_minute=policy.rate_limit_per_minute,
+            limit_per_minute=limit_per_minute,
         )
         if not allowed:
             return JSONResponse(
@@ -327,9 +352,16 @@ def mount_station_agent_ready(app: FastAPI) -> AgentAccessStore:
                         "message": "Too many public agent requests. Please slow down.",
                     }
                 },
-                headers={"Retry-After": str(retry_after)},
+                headers={**_SAFETY_HEADERS, "Retry-After": str(retry_after)},
             )
         return await call_next(request)
+
+    @app.middleware("http")
+    async def _safety_headers(request: Request, call_next: Any) -> Any:
+        response = await call_next(request)
+        for key, value in _SAFETY_HEADERS.items():
+            response.headers.setdefault(key, value)
+        return response
 
     mount_agent_ready(
         app,

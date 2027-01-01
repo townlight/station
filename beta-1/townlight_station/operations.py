@@ -20,10 +20,10 @@ import json
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
+import sqlalchemy as sa
 from fastapi import Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
-import sqlalchemy as sa
 
 from .boundary import private_path, sha256
 from .live import sources
@@ -281,7 +281,8 @@ def install_operations(app, settings, suite, store):
         return {'id': row['id'], 'published': published,
                 'playback_path': f'/v1/public/playback/{row["id"]}'}
 
-    @app.get('/v1/public/playback/{identity}')
+    @app.get('/v1/public/playback/{identity}', response_class=FileResponse,
+             responses={200: {'description': 'Published MP4 playback video', 'content': {'video/mp4': {}}}})
     def public_playback(identity: UUID):
         # Public route: only staff-published playouts exist here. Unpublished or
         # unapproved playouts are indistinguishable from missing ones. The MP4 is
@@ -297,7 +298,8 @@ def install_operations(app, settings, suite, store):
         return FileResponse(path, media_type='video/mp4',
             headers={'Cache-Control': 'no-store', 'X-Content-SHA256': published['playback_sha256']})
 
-    @app.get('/v1/public/playback/{identity}/captions')
+    @app.get('/v1/public/playback/{identity}/captions', response_class=FileResponse,
+             responses={200: {'description': 'Published WebVTT captions', 'content': {'text/vtt': {}}}})
     def public_captions(identity: UUID):
         # The packaged WebVTT track for a published playout, and nothing else.
         with store.engine.connect() as conn:
@@ -311,7 +313,8 @@ def install_operations(app, settings, suite, store):
         return FileResponse(path, media_type='text/vtt',
             headers={'Cache-Control': 'no-store', 'X-Content-SHA256': published['captions_sha256']})
 
-    @app.get('/v1/public/playback/{identity}/program')
+    @app.get('/v1/public/playback/{identity}/program', response_class=FileResponse,
+             responses={200: {'description': 'Published MPEG-TS program', 'content': {'video/mp2t': {}}}})
     def public_program(identity: UUID):
         # Retained for continuity with the earlier broadcast-output route; still
         # only published, verified playouts. Browsers cannot play MPEG-TS.
