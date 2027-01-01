@@ -418,7 +418,7 @@ def test_discovery_endpoints_and_public_openapi() -> None:
     assert "Recording capture, scheduling, playout, publication, and policy changes" in static_llms
     assert "## Operator Control Surface Status" in static_llms
     assert "townlight_core_version" in static_api
-    assert "1.3.0.dev6" in static_api
+    assert "1.3.0.dev7" in static_api
     assert "TOWNLIGHT_STATION_STAFF_API_KEY" in static_api
     assert "townlight-station.json" in static_api
     assert "/v1/public/playback/{identity}" in static_api
