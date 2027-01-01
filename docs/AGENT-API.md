@@ -3,7 +3,7 @@
 Townlight Station implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md).
 
 - **Packaged `0.4.4` (Windows 1.13.0.3 MSI):** Level 1. Townlight Station 0.4.4 ships inside the signed Townlight for Windows 1.13.0.3 MSI; there is no standalone Station installer or release. The MSI bundles Townlight Core `1.3.0.dev4` and exposes only the existing `/health` probe for automation; the packaged `0.4.4` artifacts predate the Agent-Ready discovery, policy, and MCP files, so `install-manifest.json` declares `agent_readiness_level: 1`. The MSI signature note in `install-manifest.json` records this tagged truth.
-- **Unreleased `main` (Townlight Station 0.4.4 + Townlight Core 1.3.0.dev6):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, the persisted agent audit log, and human-only gates around every staff and operator API route, with API docs blocked for agent Bearer tokens. `install-manifest.json` declares `unreleased_main_level: 3`.
+- **Unreleased `main` (Townlight Station 0.4.4 + Townlight Core 1.3.0.dev7):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, the persisted agent audit log, and human-only gates around every staff and operator API route, with API docs blocked for agent Bearer tokens. `install-manifest.json` declares `unreleased_main_level: 3`.
 
 > **Operator control surface status on unreleased `main`:** The Level 3 operator controls are exposed as authenticated operator API routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`) secured by the staff-key contract (`X-Townlight-Station-Staff-Key` matching `TOWNLIGHT_STATION_STAFF_API_KEY` plus `X-Townlight-Station-Role: staff`; unconfigured staff key returns `503`, wrong role or missing/invalid staff key returns `403`). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today. On a Windows-installed recorder, the protected `settings.json` stores only the recorder `CONFIG_KEYS` and refuses `STAFF_API_KEY`; set `TOWNLIGHT_STATION_STAFF_API_KEY` as a Windows environment variable for the Station process so operator controls do not return `503`.
 
@@ -57,7 +57,7 @@ Available MCP tools (all require the `read` scope):
 
 | Tool | Description |
 | :--- | :--- |
-| `station_health` | Return Townlight Station health status and version (`{"status":"ok","service":"townlight-station","version":"0.4.4","townlight_core_version":"1.3.0.dev6"}`). |
+| `station_health` | Return Townlight Station health status and version (`{"status":"ok","service":"townlight-station","version":"0.4.4","townlight_core_version":"1.3.0.dev7"}`). |
 
 Every authenticated MCP call is recorded in the bounded persisted audit log (`GET /api/v1/agent/audit`) with `token_id`, `token_name`, `method`, `path_or_tool`, `outcome`, and `status_code`. `ping` calls update in-memory counters only and never evict tool-read audit entries. Revoking a token with `DELETE /api/v1/agent/tokens/{id}` immediately rejects further calls with `401 agent_token_revoked`.
 
@@ -75,10 +75,10 @@ Discovery/health paths (`/health`, `/robots.txt`, `/llms.txt`, `/api/v1/public/o
 
 ## Installing from Source
 
-`townlight-core==1.3.0.dev6` is not published on PyPI. Install the pinned Core commit first, then install Station from `beta-1/`:
+`townlight-core==1.3.0.dev7` is not published on PyPI. Install the pinned Core commit first, then install Station from `beta-1/`:
 
 ```bash
-python -m pip install "townlight-core @ git+https://github.com/townlight/core.git@90b54c3c56205173c70246b195e1f9bd1f5bd2a1"
+python -m pip install "townlight-core @ git+https://github.com/townlight/core.git@f55f4f5db382265e22aeda0d3dc0672a2af0e509"
 python -m pip install -e ".[dev]"
 ```
 

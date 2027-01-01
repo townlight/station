@@ -392,7 +392,7 @@ Unreleased `main` adds a published discovery surface for automated assistants an
 - Operator controls: `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `/api/v1/agent/audit` require the `X-Townlight-Station-Staff-Key` staff key (`TOWNLIGHT_STATION_STAFF_API_KEY`) with `X-Townlight-Station-Role: staff`. On a Windows-installed recorder, the protected `settings.json` refuses `STAFF_API_KEY`; set `TOWNLIGHT_STATION_STAFF_API_KEY` as a Windows environment variable for the Station process so operator controls do not return `503`.
 - Delegated agents: when enabled, scoped `tl_agent_...` Bearer tokens call `POST /api/v1/agent/mcp` (JSON-RPC 2.0) with the `station_health` tool.
 - Human-only gates: agent Bearer tokens are blocked on the operator console static assets (`/`, `/operator.js`, `/operator.css`, served to browsers without a login), operator screen API routes (`/operator/*`), station staff routes (`/v1/*` recording, scheduling, playout, on-air, and operator-ticket routes), operator controls, and API docs (`/openapi.json`, `/docs`, `/redoc`, which remain reachable without a token on the loopback service as route schemas only). The filtered public schema is `/api/v1/public/openapi.json`.
-- Source install: `townlight-core==1.3.0.dev6` is not on PyPI; install the pinned Core commit (`90b54c3c56205173c70246b195e1f9bd1f5bd2a1`) first, then `python -m pip install -e ".[dev]"` from `beta-1/`.
+- Source install: `townlight-core==1.3.0.dev7` is not on PyPI; install the pinned Core commit (`f55f4f5db382265e22aeda0d3dc0672a2af0e509`) first, then `python -m pip install -e ".[dev]"` from `beta-1/`.
 - Full reference: [docs/AGENT-API.md](docs/AGENT-API.md) and [docs/llms.txt](docs/llms.txt).
 
 ### Architecture
@@ -406,7 +406,7 @@ flowchart LR
   Public --> Policy
   AgentAPI --> StaffKey["Staff key: TOWNLIGHT_STATION_STAFF_API_KEY"]
   Public --> Station["Townlight Station API"]
-  Station --> Core["Townlight Core 1.3.0.dev6"]
+  Station --> Core["Townlight Core 1.3.0.dev7"]
   Station --> DB["Dedicated Station PostgreSQL database and media files"]
 ```
 
