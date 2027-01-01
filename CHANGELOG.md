@@ -12,6 +12,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - License note: versions already released keep the license they shipped with (AGPL-3.0-only); new versions are Apache-2.0 for code and CC BY 4.0 for documents.
 
 ### Changed
+- Bumped the Townlight Core pin to `townlight-core==1.3.0.dev6` and raised the FastAPI lower bound to `>=0.135,<1` for the Agent-Ready middleware.
+- Updated README, user manual, landing page, and Agent API guide for the Agent-Ready Standard v1.0 surface and `townlight.org` links.
+- Pinned GitHub Actions to commit SHAs in the Windows contracts, operator UI, and CodeQL workflows and added an `agent-manifest` CI job.
+- Fixed the `agent-manifest` CI check name so the Dependabot update keeper matches it, and pinned the keeper workflow to townlight/.github commit `1297cd344f0b6e34d8f8e01229f60f936c9dd25b`.
+- Isolated Agent-Ready tests from the real Agent Access sidecar (the test app is built per test after `conftest.py` isolation, with a test that the real profile path is never used) and added a real `create_app` test that verifies the Agent-Ready mount, `/health` readiness behavior, and public OpenAPI response media types.
+- Split the public rate limit into a discovery bucket at the configured limit and a separate playback bucket at 10 times that limit, capped at 600 per minute (the maximum supported rate limit), so video range requests are not blocked by discovery traffic; added `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and the operator Content-Security-Policy headers to Agent-Ready 403/429 replies and all handled responses.
+- `/health` now returns `503` when the recorder database is not ready instead of an unhandled `500`; added a `dev` optional-dependency extra (`pytest`) so `pip install -e ".[dev]"` installs the test runner; added Content-Security-Policy header tests.
+- Corrected docs and manifest wording for `/health` readiness and fields, playback response media types (`video/mp4`, `text/vtt`, `video/mp2t`), operator console static assets versus operator API routes, API docs reachability on loopback, the Windows-installed recorder `TOWNLIGHT_STATION_STAFF_API_KEY` environment variable, and the pinned Townlight Core source install step; fixed `beta-1/USER-MANUAL.md` links and replaced remaining `townlight.github.io` links with `townlight.org`.
+- Added root `ruff.toml` (excludes vendored `beta-1/media-source`, marks `townlight_station` first-party) and ordered imports in `operations.py`.
 
 - Recorder storage made before the Apache-2.0 relicense is adopted on upgrade instead of refused.
 
@@ -21,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   superseded without changing the candidate-specific records.
 
 ### Added
+- Added the ForkCommons Agent-Ready Standard v1.0 surface for unreleased `main`: `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, `POST /api/v1/agent/mcp` (`station_health`), and the persisted agent audit log. The operator console, recording, scheduling, playout, publication, and API docs routes are human-only gates blocked for agent Bearer tokens. `install-manifest.json` records Level 1 for the packaged 0.4.4 MSI and Level 3 for unreleased `main`.
 
 - Commissioning now uses the canonical 11-screen operator workflow over the server's 22 ordered
   authority checks. Every current check is assigned exactly once; missing, unknown, or duplicated

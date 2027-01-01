@@ -1,9 +1,9 @@
 name: Windows component contracts
 on:
   pull_request:
-    paths: ["**/*.py", "**/pyproject.toml", ".github/workflows/windows-contracts.yml"]
+    paths: ["**/*.py", "**/pyproject.toml", ".github/workflows/windows-contracts.yml", "install-manifest.json", "docs/AGENT-API.md", "docs/llms.txt"]
   push:
-    paths: ["**/*.py", "**/pyproject.toml", ".github/workflows/windows-contracts.yml"]
+    paths: ["**/*.py", "**/pyproject.toml", ".github/workflows/windows-contracts.yml", "install-manifest.json", "docs/AGENT-API.md", "docs/llms.txt"]
     branches: [main]
   workflow_dispatch:
 permissions:
@@ -16,18 +16,54 @@ jobs:
       run:
         working-directory: beta-1
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.13'
-      - name: Install component and test tools
-        run: python -m pip install -e "." pytest
+      - name: Install pinned Townlight Core and test tools
+        run: |
+          python -m pip install --disable-pip-version-check "git+https://github.com/townlight/core.git@90b54c3c56205173c70246b195e1f9bd1f5bd2a1"
+          python -m pip install --disable-pip-version-check -e "." pytest
       - name: Run existing Windows contracts
         run: python -X utf8 -m pytest tests -q --junitxml=windows-contracts.xml
       - name: Preserve results
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: windows-contract-results
           path: beta-1/windows-contracts.xml
           retention-days: 7
+
+  agent-manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: forkcommons/.github
+          ref: d19712e080be0fdafe169c5abd9ee7ce59a8fe7a
+          path: .forkcommons-standard
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: townlight/core
+          ref: 90b54c3c56205173c70246b195e1f9bd1f5bd2a1
+          path: .ci-core
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install exact Core candidate
+        run: python -m pip install --disable-pip-version-check .ci-core
+      - name: Install package and test dependencies
+        run: python -m pip install --disable-pip-version-check -e "beta-1" pytest
+      - name: Validate install-manifest.json
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python .forkcommons-standard/tools/forkcommons-agent-check/agent_check.py verify-manifest install-manifest.json
+          python -c "import json, jsonschema; s=json.load(open('.forkcommons-standard/schemas/install-manifest.v1.schema.json')); d=json.load(open('install-manifest.json')); jsonschema.Draft202012Validator(s).validate(d); print('Draft 2020-12 schema PASS')"
+      - name: Agent-Ready regression tests
+        env:
+          TOWNLIGHT_STATION_TESTING: "1"
+        run: python -m pytest beta-1/tests/test_agent_ready.py -q

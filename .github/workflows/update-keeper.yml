@@ -28,8 +28,8 @@ jobs:
       issues: write
       pull-requests: write
       statuses: write
-    uses: townlight/.github/.github/workflows/update-keeper.yml@main
+    uses: townlight/.github/.github/workflows/update-keeper.yml@1297cd344f0b6e34d8f8e01229f60f936c9dd25b
     with:
-      required: 'operator-ui, analyze, windows-contracts'
+      required: 'operator-ui, analyze, windows-contracts, agent-manifest'
       dispatch: 'operator-ui.yml, codeql.yml, windows-contracts.yml'
       dry_run: ${{ inputs.dry_run || false }}

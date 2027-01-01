@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "product": "Townlight Station",
+  "summary": "Local meeting-recording and proceedings-handoff service bundled in Townlight for Windows; captures public meetings and hands verified recordings to Records.",
+  "version": "0.4.4",
+  "license": "Apache-2.0",
+  "homepage": "https://townlight.org/products/station/",
+  "repository": "https://github.com/townlight/station",
+  "agent_readiness_level": 1,
+  "unreleased_main_level": 3,
+  "platforms": [
+    {
+      "os": "windows",
+      "arch": "x64",
+      "install_kind": "msi",
+      "download_url": "https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/Townlight-Windows-x64-1.13.0.3.msi",
+      "checksums_url": "https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/SHA256SUMS-Windows-1.13.0.3.txt",
+      "signature_note": "Station 0.4.4 ships inside the signed Townlight for Windows 1.13.0.3 MSI (Authenticode signed); there is no standalone Station installer or release. The 1.13.0.3 MSI ships Townlight Core 1.3.0.dev4. Unreleased main targets Agent-Ready Level 3; the 1.13.0.3 MSI ships only the /health endpoint and no /robots.txt, /llms.txt, or /api/v1/agent/* routes.",
+      "silent_install": "msiexec /i Townlight-Windows-x64-1.13.0.3.msi /qn /norestart",
+      "headless_bootstrap": "Complete Townlight first-run with the Townlight Inspections candidate profile (or Meetings and Records selected) to provision the bundled Station recorder; configure TOWNLIGHT_STATION_* environment variables only for the Station process."
+    }
+  ],
+  "health_endpoints": [
+    "/health"
+  ],
+  "doctor_command": null,
+  "public_endpoints": {
+    "robots_txt": "/robots.txt",
+    "llms_txt": "/llms.txt",
+    "openapi_public": "/api/v1/public/openapi.json",
+    "api_base": "/v1/public",
+    "mcp_public": null,
+    "mcp_agent": "/api/v1/agent/mcp"
+  },
+  "operator_controls": {
+    "public_agents_default": true,
+    "ai_training_default": false,
+    "delegated_agents_default": false,
+    "token_auth": "scoped-bearer",
+    "policy_endpoints": [
+      "/api/v1/agent/policy",
+      "/api/v1/agent/tokens"
+    ],
+    "audit_endpoint": "/api/v1/agent/audit"
+  },
+  "human_only_gates": [
+    "Recording capture, retry, and stop routes (/v1/recordings, /v1/recordings/{identity}, /v1/recordings/{identity}/content, /v1/recordings/{identity}/retry, /v1/recordings/{identity}/stop) require the current Townlight staff session (X-Townlight-Session); agent Bearer tokens are blocked",
+    "Scheduling, playout, on-air, approval, publication, and delivery routes (/v1/schedules, /v1/schedules/{identity}/cancel, /v1/playouts, /v1/playouts/{identity}, /v1/playouts/{identity}/approve, /v1/playouts/{identity}/publish, /v1/on-air, /v1/on-air/live, /v1/on-air/return-to-schedule, /v1/recordings/{identity}/youtube, /v1/youtube-uploads, /v1/youtube-uploads/{identity}/retry, /v1/civiccast-feeds, /v1/live-sources, /v1/identity) require the current Townlight staff session; agent Bearer tokens are blocked",
+    "Operator screen static assets (/, /operator.js, /operator.css) are served to browsers without a login and are blocked for agent Bearer tokens",
+    "Operator screen API routes (/operator/session, /operator/logout, /operator/renew, /operator/devices, /operator/input-test, /operator/input-test/content, /operator/storage, /operator/catalog, /operator/meeting/{identity}, /operator/meeting/{identity}/imported-recordings, /operator/handoff) and /v1/operator-ticket require a Townlight staff session or same-origin operator session; agent Bearer tokens are blocked",
+    "Agent Access policy, token, and audit administration (/api/v1/agent/policy, /api/v1/agent/tokens, /api/v1/agent/audit) requires the staff key (TOWNLIGHT_STATION_STAFF_API_KEY, X-Townlight-Station-Staff-Key, X-Townlight-Station-Role: staff); agent Bearer tokens are blocked",
+    "Station API docs (/openapi.json, /docs, /redoc) are blocked for agent Bearer tokens; they remain reachable without a token on the loopback service (route schemas only, no data), and the filtered public schema is /api/v1/public/openapi.json"
+  ]
+}

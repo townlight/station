@@ -76,6 +76,8 @@ Run `townlight-station migrate` explicitly before `serve` or `worker`. The API
 checks schema version without performing migrations. Station touches only its
 `station` schema. Media children receive no database or provider credentials.
 
+`townlight-core==1.3.0.dev6` is not published on PyPI. Install the pinned Core commit first (`python -m pip install "townlight-core @ git+https://github.com/townlight/core.git@90b54c3c56205173c70246b195e1f9bd1f5bd2a1"`), then install this package (`python -m pip install -e ".[dev]"` from `beta-1/`).
+
 For an isolated source runtime, add this directory to `PYTHONPATH` and use:
 
 ```text
@@ -229,3 +231,7 @@ contract and the approval-before-publication ordering without a database. See
 target, live ASR/live-caption profile, HLS/VOD packaging, long-duration continuous
 broadcasting, operator-screen controls for schedule/playout (API and worker only
 in this increment), installed service/SCM behavior and any city data.
+
+## Agent-Ready Standard v1.0 (unreleased main)
+
+Unreleased `main` mounts the ForkCommons Agent-Ready Standard v1.0 surface on the Station FastAPI app: `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, `POST /api/v1/agent/mcp` (`station_health`), and the persisted agent audit log. Public read-only routes are `/health` and `/v1/public/playback/{identity}` (plus `/captions` and `/program`); discovery (`/llms.txt`, `/api/v1/public/openapi.json`) and public playback use separate per-client rate-limit buckets (playback at 10 times the discovery limit, capped at 600 per minute). The operator console static assets (`/`, `/operator.js`, `/operator.css`) are served to browsers without a login and blocked for agent Bearer tokens; `/operator/*` API routes, every `/v1/*` staff route, and operator controls are human-only gates blocked for agent Bearer tokens; `/openapi.json`/`/docs`/`/redoc` are blocked for agent Bearer tokens and remain reachable without a token on the loopback service (route schemas only). Operator controls require `X-Townlight-Station-Staff-Key` (`TOWNLIGHT_STATION_STAFF_API_KEY`) with `X-Townlight-Station-Role: staff`; on a Windows-installed recorder set `TOWNLIGHT_STATION_STAFF_API_KEY` as a Windows environment variable because the protected `settings.json` refuses `STAFF_API_KEY`. The Agent Access sidecar is `townlight-station.json`. The packaged 0.4.4 MSI ships Townlight Core 1.3.0.dev4 and only `/health` (Level 1); unreleased `main` pins `townlight-core==1.3.0.dev6` (Level 3). See [docs/AGENT-API.md](../docs/AGENT-API.md) and [docs/llms.txt](../docs/llms.txt).
