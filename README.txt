@@ -24,7 +24,7 @@ Release and downloads · Acceptance and limits · Windows staff workflow guide
 
 Townlight for Windows 1.13.0.3 (signed public beta)
 
-Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
+Earlier release: Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
 - Townlight Station Manual
   - Using this manual
@@ -60,13 +60,13 @@ All 31 sources, formats and handoffs · Installed acceptance.
 
 The release acceptance summary and corresponding-source archive identify the exact packaged component sources, artifact hashes and installed evidence for Windows 1.13.0.3.
 
-Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
+Earlier release: Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
 Using this manual
 
 Townlight Station helps station operators, clerks, records staff and deployment administrators. Station adapts a pinned CivicCast media implementation (CivicCast is a separate meeting-broadcast product) into an independent Townlight boundary. It captures managed files or configured live UDP MPEG-TS, retains canonical meeting/agenda context, and hands verified recording evidence to Records. Scheduling, playout, approval and local playback have distinct controls.
 
-Staff should begin with First run and Daily workflow. Administrators should also read Architecture, Technical specifications, Configuration, Security and Recovery. Developers should use the exact API/data dictionary and examples. The table of contents and alphabetical subject index link to the relevant sections in the HTML edition; the PDF preserves headings and searchable text. An editable Word edition is included with the same documentation companion.
+Staff should begin with First run and Daily workflow. Administrators should also read Architecture, Technical specifications, Configuration, Security and Recovery. Developers should use the API reference and the examples. The table of contents and alphabetical subject index link to the relevant sections in the HTML edition; the PDF preserves headings and searchable text. An editable Word edition is included with the same documentation companion.
 
 Beta identity
 
@@ -283,29 +283,9 @@ An administrator/developer can inspect an already-configured isolated runtime fr
     Invoke-RestMethod -Uri 'http://127.0.0.1:8756/health'
     # Authenticated recording operations additionally require current native proof.
 
-A synthetic write with subsequent readback
+Scripts and AI helpers
 
-This example demonstrates the existing Meetings HTTP contract in an isolated exercise. It is intentionally fictional. It does not start a service. Its authentication setup is included so it can be run independently under the signed-in synthetic account. If a write times out, inspect current records before repeating it.
-
-    $profilePath = Join-Path $env:LOCALAPPDATA 'CivicSuite'
-    $sessionPath = Join-Path $profilePath 'config/local-session.json'
-    $session = Get-Content -LiteralPath $sessionPath -Raw | ConvertFrom-Json
-    $headers = @{ 'X-Townlight-Session' = $session.session_hash }
-    $body = @{
-      title = 'Synthetic documentation exercise'
-      scheduled_start = '2026-11-05T18:00:00-07:00'
-      location = 'Synthetic room'
-      meeting_type = 'regular'
-    } | ConvertTo-Json
-    $meeting = Invoke-RestMethod -Method Post `
-      -Uri 'http://127.0.0.1:15480/desktop/v1/meetings/meetings' `
-      -Headers $headers -ContentType 'application/json' -Body $body
-    Invoke-RestMethod `
-      -Uri ('http://127.0.0.1:15480/desktop/v1/meetings/meetings/' + $meeting.id) `
-      -Headers $headers
-    Remove-Variable session, headers
-
-This write requires Meetings to be enabled and the signed-in staff role to permit it. It is a cross-suite integration example; for this product’s request models, use the complete technical reference below.
+Agent Access of the Windows app does not reach Station. Station records pictures and sound, so a signed-in person operates it. For the other parts of the suite, a script can use an agent key; see the Agent Access guide.
 
 Recording and Records handoff example
 
@@ -333,7 +313,9 @@ Read the Station API reference for every documented operation, request field, co
 
 MCP and automation boundary
 
-Windows 1.13.0.3 and the packaged Station 0.4.4 expose no direct product MCP server. Do not configure an invented townlight mcp command or assume an AI client has staff permissions. The integration surfaces for the packaged beta are native IPC, the documented HTTP APIs, source bundle imports, exact exports and the existing Station CLI. Unreleased main adds an operator-controlled, default-off POST /api/v1/agent/mcp endpoint for scoped delegated agents (see Agent-Ready Standard v1.0 above); it does not grant staff permissions and is blocked on every staff and operator route.
+Windows 1.13.0.3 has no agent endpoint. The next Windows release adds Agent Access: one MCP endpoint at POST /api/v1/agent/mcp on the Townlight computer. It is off until an administrator turns it on and makes a key. An agent can look and save drafts. People approve, release, publish, send, pay and delete. It does not reach Station. See the Agent Access guide. There is no townlight mcp command.
+
+Other ways to connect are the documented HTTP APIs, source bundle imports, exact exports and the Station CLI.
 
 The bundled transcription code includes a optional transcription adapter as a separate source capability. It offers job-based transcribe_media, get_transcript, list_jobs, get_job_status and export_transcript, and additional tools declared in that adapter. It uses stdio first and optional Streamable HTTP, with the MCP SDK as an optional extra. It is not automatically launched, authenticated as Townlight staff or accepted as a Townlight product MCP deployment. This documentation does not add such a service.
 
